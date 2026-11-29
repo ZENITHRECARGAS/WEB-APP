@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TorneoAdmin Free Fire — Zenith Recargas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#070b14',
+                            card: '#0d1424',
+                            border: '#1e293b',
+                            neonCyan: '#00f3ff',
+                            neonPink: '#ff007f',
+                            neonPurple: '#9d4edd',
+                            neonGreen: '#00ff9d',
+                            xmasGold: '#fbbf24'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 18px rgba(0, 243, 255, 0.25)',
+                        'neon-pink': '0 0 18px rgba(255, 0, 127, 0.25)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="torneoadmin.css">
+</head>
+<body class="min-h-screen flex flex-col bg-cyber-dark text-slate-100">
+
+    <!-- Login Admin -->
+    <div id="torneoadmin-login-screen" class="fixed inset-0 z-50 bg-cyber-dark flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-cyber-card border border-cyber-border rounded-3xl p-8 text-center space-y-6 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-orange-500/15 border border-orange-500/40 flex items-center justify-center text-orange-400 text-2xl">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div class="space-y-1">
+                <h1 class="font-orbitron font-black text-xl text-white tracking-wider">
+                    TORNEO <span class="text-cyber-neonCyan">ADMIN</span>
+                </h1>
+                <p class="text-xs text-gray-400">Gestión de salas, torneos, podio y premios de Free Fire.</p>
+            </div>
+            <button type="button" onclick="loginTorneoAdmin()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyber-neonCyan to-blue-600 text-black font-orbitron font-bold text-xs uppercase tracking-wider shadow-neon-cyan hover:opacity-95 transition-all flex items-center justify-center space-x-2">
+                <i class="fa-brands fa-google text-sm"></i>
+                <span>Ingresar con Google Admin</span>
+            </button>
+            <a href="torneofreefire.html" class="block text-xs text-gray-400 hover:text-cyber-neonCyan transition-colors">
+                ← Ir a Torneos Free Fire
+            </a>
+        </div>
+    </div>
+
+    <!-- Panel Principal -->
+    <div id="torneoadmin-main-content" class="hidden flex-grow flex flex-col">
+
+        <!-- Header -->
+        <header class="sticky top-0 z-40 bg-cyber-card/90 backdrop-blur-md border-b border-cyber-border">
+            <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <a href="admin.html" class="px-3 py-2 rounded-xl bg-cyber-dark border border-cyber-border hover:border-cyber-neonCyan text-xs font-bold text-gray-200 hover:text-cyber-neonCyan transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Admin</span>
+                    </a>
+                    <h1 class="font-orbitron font-black text-sm sm:text-lg tracking-wider text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-gamepad text-orange-400"></i>
+                        <span>TORNEO<span class="text-cyber-neonCyan">ADMIN</span></span>
+                    </h1>
+                </div>
+
+                <div class="flex items-center space-x-2.5">
+                    <a href="torneofreefire.html" target="_blank" class="px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyber-neonCyan text-xs font-bold hover:bg-cyber-neonCyan hover:text-black transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                        <span>Ver Torneos</span>
+                    </a>
+                    <button type="button" onclick="logoutTorneoAdmin()" class="px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500 hover:text-black text-xs font-bold transition-all">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 space-y-8">
+
+            <!-- Formulario Crear / Editar Torneo -->
+            <section class="bg-cyber-card border border-cyber-border rounded-3xl p-6 space-y-5 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyber-border pb-4">
+                    <h2 id="form-section-title" class="font-orbitron font-bold text-base text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-plus-circle text-cyber-neonCyan"></i>
+                        <span>Crear Nuevo Torneo</span>
+                    </h2>
+                    <button type="button" onclick="resetTournamentForm()" class="px-3 py-1.5 rounded-xl bg-cyber-dark border border-cyber-border hover:border-amber-400 text-xs font-bold text-gray-300 hover:text-amber-300 transition-all">
+                        Limpiar Formulario
+                    </button>
+                </div>
+
+                <form id="tournament-admin-form" onsubmit="saveTournamentForm(event)" class="space-y-4">
+                    <input type="hidden" id="edit-tournament-id">
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2 space-y-1.5">
+                            <label for="t-title" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">Nombre del Torneo *</label>
+                            <input type="text" id="t-title" required placeholder="Ej. COPA BOOYAH SQUAD — NOCHE" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs text-white font-bold focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-status" class="block text-[11px] font-bold uppercase text-gray-300">Estado</label>
+                            <select id="t-status" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs text-white font-bold focus:outline-none focus:border-cyber-neonCyan">
+                                <option value="open">Inscripciones Abiertas</option>
+                                <option value="live">En Curso</option>
+                                <option value="finished">Finalizado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="t-mode" class="block text-[11px] font-bold uppercase text-gray-300">Modo</label>
+                            <input type="text" id="t-mode" value="Battle Royale • Escuadra" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-entry-fee" class="block text-[11px] font-bold uppercase text-cyber-xmasGold">Entrada ($)</label>
+                            <input type="number" id="t-entry-fee" min="0" step="0.01" value="0.00" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-cyber-xmasGold focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-max-slots" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">Cupos Máximos</label>
+                            <input type="number" id="t-max-slots" min="2" max="200" value="48" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-cyber-neonCyan focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-schedule" class="block text-[11px] font-bold uppercase text-gray-300">Horario / Fecha</label>
+                            <input type="text" id="t-schedule" placeholder="Ej. Hoy • 21:00" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+                    </div>
+
+                    <!-- Configuración de Salas y Premios Podio 1°, 2° y 3° -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="t-total-rooms" class="block text-[11px] font-bold uppercase text-purple-300">Total de Salas</label>
+                            <input type="number" id="t-total-rooms" min="1" max="20" value="1" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-purple-300 focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-current-room" class="block text-[11px] font-bold uppercase text-purple-300">Sala Actual</label>
+                            <input type="number" id="t-current-room" min="1" max="20" value="1" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-purple-300 focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-second-spins" class="block text-[11px] font-bold uppercase text-slate-300">2° Lugar (Giros Gratis)</label>
+                            <input type="number" id="t-second-spins" min="0" max="50" value="2" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-slate-200 focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-third-spins" class="block text-[11px] font-bold uppercase text-orange-300">3° Lugar (Giros Gratis)</label>
+                            <input type="number" id="t-third-spins" min="0" max="50" value="1" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-orange-300 focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-spin-wheel" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">Ruleta del 2° y 3°</label>
+                            <select id="t-spin-wheel" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-2.5 text-xs text-white font-bold focus:outline-none focus:border-cyber-neonCyan">
+                                <option value="normal">Ruleta Normal</option>
+                                <option value="pro">Ruleta Pro</option>
+                                <option value="premium">Ruleta Premium</option>
+                                <option value="exclusive">Ruleta Exclusive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Reglas de Puntuación por Kill y Posición -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="t-pts-per-kill" class="block text-[11px] font-bold uppercase text-cyber-neonPink">Puntos por Kill</label>
+                            <input type="number" id="t-pts-per-kill" min="0" value="1" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-cyber-neonPink focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-pts-booyah" class="block text-[11px] font-bold uppercase text-cyber-xmasGold">Puntos Extra Booyah / 1°</label>
+                            <input type="number" id="t-pts-booyah" min="0" value="12" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-cyber-xmasGold focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-pts-per-pos" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">Puntos por Posición (Base)</label>
+                            <input type="number" id="t-pts-per-pos" min="0" value="1" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono font-bold text-cyber-neonCyan focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+                    </div>
+
+                    <!-- Premio 1° Lugar y Datos de Sala -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="space-y-1.5">
+                            <label for="t-prize-pool" class="block text-[11px] font-bold uppercase text-cyber-neonGreen">Premio 1° Lugar *</label>
+                            <input type="text" id="t-prize-pool" placeholder="Ej. $15.00 + 572 Diamantes" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs text-cyber-neonGreen font-bold focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-prize-num" class="block text-[11px] font-bold uppercase text-gray-300">Pozo Numérico ($)</label>
+                            <input type="number" id="t-prize-num" min="0" step="0.01" value="15" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-room-id" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">ID de Sala</label>
+                            <input type="text" id="t-room-id" placeholder="Ej. 8492014" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="t-room-pass" class="block text-[11px] font-bold uppercase text-cyber-neonPink">Contraseña Sala</label>
+                            <input type="text" id="t-room-pass" placeholder="Ej. ff2026" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-cyber-neonCyan">
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label for="t-rules" class="block text-[11px] font-bold uppercase text-gray-300">Reglas del Torneo</label>
+                        <textarea id="t-rules" rows="2" placeholder="Reglas de sala, puntuación por kill/posición, prohibiciones..." class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-cyber-neonCyan"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" id="save-tournament-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyber-neonCyan to-emerald-400 text-black font-orbitron font-black text-xs uppercase tracking-wider hover:opacity-95 transition-all shadow-neon-cyan">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Torneo
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Lista de Torneos -->
+            <section class="bg-cyber-card border border-cyber-border rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-cyber-border pb-3">
+                    <h2 class="font-orbitron font-bold text-base text-white uppercase tracking-wider">
+                        Torneos Registrados
+                    </h2>
+                    <span id="admin-tournaments-count" class="text-xs font-mono text-cyber-neonCyan">0 torneos</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-cyber-border text-gray-400 uppercase font-mono text-[10px]">
+                                <th class="p-3">Torneo</th>
+                                <th class="p-3">Estado</th>
+                                <th class="p-3">Salas</th>
+                                <th class="p-3">Cupos</th>
+                                <th class="p-3">Sala ID</th>
+                                <th class="p-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tournaments-tbody">
+                            <tr>
+                                <td colspan="6" class="p-6 text-center text-gray-500">Cargando torneos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Gestión de Participantes, Kills, Puntos y Podio -->
+            <section id="admin-participants-panel" class="hidden bg-cyber-card border border-cyber-neonPink/40 rounded-3xl p-6 space-y-4 shadow-neon-pink">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-cyber-border pb-3">
+                    <div>
+                        <p class="text-[10px] font-mono uppercase text-cyber-neonPink">Participantes, Kills, Puntos y Podio</p>
+                        <h3 id="participants-panel-title" class="font-orbitron font-bold text-base text-white">Torneo</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="autoCalculatePointsFromKills()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300 hover:bg-amber-400 hover:text-black font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                            <i class="fa-solid fa-calculator mr-1"></i> Calcular Pts
+                        </button>
+                        <button type="button" onclick="awardTop2And3FreeSpins()" class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-400 hover:text-black font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                            <i class="fa-solid fa-gift mr-1"></i> Entregar Giros 2° y 3°
+                        </button>
+                        <button type="button" onclick="saveParticipantsScores()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyber-neonPink to-purple-600 text-white font-orbitron font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all">
+                            <i class="fa-solid fa-check mr-1"></i> Guardar Kills y Puntos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Elegir Usuario por ID para 1°, 2° y 3° Lugar -->
+                <div class="bg-cyber-dark/80 border border-cyber-border rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-[11px] font-orbitron font-bold uppercase text-cyber-xmasGold">
+                            Elegir Ganadores del Podio por ID (1°, 2° y 3° Lugar)
+                        </p>
+                        <button type="button" onclick="saveManualPodiumIds()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-orbitron font-black text-[11px] uppercase tracking-wider hover:opacity-95 transition-all">
+                            <i class="fa-solid fa-crown mr-1"></i> Guardar Podio por ID
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="space-y-1">
+                            <label for="podium-select-1" class="block text-[10px] font-mono uppercase text-amber-300 font-bold">
+                                🥇 1° Lugar (ID / Jugador)
+                            </label>
+                            <select id="podium-select-1" class="w-full bg-cyber-card border border-amber-400/40 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-300">
+                                <option value="">-- Automático por Puntos --</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="podium-select-2" class="block text-[10px] font-mono uppercase text-slate-200 font-bold">
+                                🥈 2° Lugar (ID / Jugador)
+                            </label>
+                            <select id="podium-select-2" class="w-full bg-cyber-card border border-slate-400/40 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-slate-200">
+                                <option value="">-- Automático por Puntos --</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="podium-select-3" class="block text-[10px] font-mono uppercase text-orange-300 font-bold">
+                                🥉 3° Lugar (ID / Jugador)
+                            </label>
+                            <select id="podium-select-3" class="w-full bg-cyber-card border border-orange-400/40 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-orange-300">
+                                <option value="">-- Automático por Puntos --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque Compacto: Generar Invitación y Compartir en TorneoAdmin -->
+                <div class="bg-cyber-dark border border-cyber-neonCyan/40 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-orbitron font-bold text-xs text-white uppercase tracking-wider">
+                            Invitación del Torneo
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="generateAdminInvitationText()" class="px-3 py-1.5 rounded-lg bg-cyber-card border border-cyber-neonCyan/50 text-cyber-neonCyan hover:bg-cyber-neonCyan hover:text-black font-orbitron font-bold text-[11px] uppercase transition-all">
+                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar Invitación
+                            </button>
+                            <button type="button" onclick="shareAdminInvitationText()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyber-neonCyan to-emerald-400 text-black font-orbitron font-black text-[11px] uppercase hover:opacity-95 transition-all">
+                                <i class="fa-solid fa-share-nodes mr-1"></i> Compartir
+                            </button>
+                        </div>
+                    </div>
+
+                    <textarea id="admin-invitation-textarea" rows="7" readonly placeholder="Toca 'Generar Invitación' para ver TOP 1, 2, 3 con JUGADOR, PUNTOS DE KILL y PUNTO..." class="w-full bg-cyber-card border border-cyber-border rounded-xl p-2.5 text-[11px] font-mono text-gray-200 leading-snug focus:outline-none focus:border-cyber-neonCyan"></textarea>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-cyber-border text-gray-400 uppercase font-mono text-[10px]">
+                                <th class="p-3">Pos</th>
+                                <th class="p-3">Nickname</th>
+                                <th class="p-3">ID Free Fire</th>
+                                <th class="p-3">Kills</th>
+                                <th class="p-3">Puntos</th>
+                                <th class="p-3 text-center">Quitar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-participants-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div id="ta-toast" class="fixed bottom-5 right-5 z-50 max-w-sm bg-cyber-card border border-cyber-neonCyan rounded-2xl p-4 shadow-neon-cyan transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <p id="ta-toast-title" class="font-orbitron font-bold text-xs text-cyber-neonCyan uppercase"></p>
+        <p id="ta-toast-msg" class="text-xs text-gray-200 mt-1"></p>
+    </div>
+
+    <script type="module" src="torneoadmin.js"></script>
+</body>
+</html>

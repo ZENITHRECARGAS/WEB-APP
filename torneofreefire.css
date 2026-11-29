@@ -1,0 +1,59 @@
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+}
+
+.ff-hero-banner {
+    background:
+        radial-gradient(circle at 85% 20%, rgba(251, 146, 60, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(0, 243, 255, 0.14), transparent 50%),
+        #0d1424;
+}
+
+.ff-filter-btn {
+    background-color: #0d1424;
+    border: 1px solid #1e293b;
+    color: #94a3b8;
+}
+
+.ff-filter-btn:hover {
+    border-color: #00f3ff;
+    color: #00f3ff;
+}
+
+.ff-filter-btn.active {
+    background: linear-gradient(90deg, rgba(0, 243, 255, 0.18), rgba(251, 146, 60, 0.18));
+    border-color: #00f3ff;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.2);
+}
+
+.ff-card {
+    background-color: #0d1424;
+    border: 1px solid #1e293b;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ff-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(0, 243, 255, 0.55);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.ff-status-open {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.ff-status-live {
+    background-color: rgba(249, 115, 22, 0.18);
+    color: #fb923c;
+    border: 1px solid rgba(249, 115, 22, 0.45);
+}
+
+.ff-status-finished {
+    background-color: rgba(148, 163, 184, 0.15);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+}

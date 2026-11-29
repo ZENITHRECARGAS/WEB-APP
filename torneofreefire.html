@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneos Free Fire — Zenith Recargas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#070b14',
+                            card: '#0d1424',
+                            border: '#1e293b',
+                            neonCyan: '#00f3ff',
+                            neonPink: '#ff007f',
+                            neonPurple: '#9d4edd',
+                            neonGreen: '#00ff9d',
+                            xmasGold: '#fbbf24'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 18px rgba(0, 243, 255, 0.25)',
+                        'neon-pink': '0 0 18px rgba(255, 0, 127, 0.25)',
+                        'neon-gold': '0 0 18px rgba(251, 191, 36, 0.25)'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="stylesheet" href="torneofreefire.css">
+</head>
+<body class="min-h-screen flex flex-col bg-cyber-dark text-slate-100">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-40 bg-cyber-card/90 backdrop-blur-md border-b border-cyber-border">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="px-3 py-2 rounded-xl bg-cyber-dark border border-cyber-border hover:border-cyber-neonCyan text-xs font-bold text-gray-200 hover:text-cyber-neonCyan transition-all flex items-center space-x-1.5">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Tienda</span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-fire-flame-curved text-orange-500 text-xl"></i>
+                    <h1 class="font-orbitron font-black text-sm sm:text-lg tracking-wider text-white">
+                        TORNEOS <span class="text-cyber-neonCyan">FREE FIRE</span>
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <div id="user-wallet-pill" class="hidden sm:flex items-center space-x-2 px-3.5 py-1.5 rounded-xl bg-cyber-dark border border-cyber-border text-xs font-mono">
+                    <span class="text-gray-400">Saldo:</span>
+                    <span id="nav-user-saldo" class="text-cyber-neonGreen font-bold">$0.00</span>
+                    <span class="text-gray-600">|</span>
+                    <span id="nav-user-email" class="text-cyber-neonCyan truncate max-w-[150px]">Invitado</span>
+                </div>
+                <button id="auth-action-btn" onclick="handleAuthButton()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyber-neonCyan to-blue-600 text-black font-orbitron font-bold text-xs uppercase tracking-wider hover:opacity-95 transition-all">
+                    <i class="fa-brands fa-google mr-1"></i> Entrar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 space-y-8">
+
+        <!-- Hero / Banner -->
+        <section class="ff-hero-banner rounded-3xl border border-cyber-border p-6 sm:p-8 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <span class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/40 text-orange-400 font-mono text-[11px] uppercase font-bold">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span>Competencia Oficial • Salas & Scrims</span>
+                    </span>
+                    <h2 class="font-orbitron font-black text-2xl sm:text-4xl text-white tracking-tight">
+                        DEMUESTRA TU NIVEL EN <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-cyber-xmasGold to-cyber-neonCyan">BOOYAH</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                        Inscríbete con tu ID de Free Fire, sigue el avance de todas las salas del torneo y compite por el Podio Top 3.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                    <div class="bg-cyber-dark/80 border border-cyber-border rounded-2xl p-4 text-center">
+                        <p id="stat-active-tournaments" class="font-orbitron font-black text-xl text-cyber-neonCyan">0</p>
+                        <p class="text-[10px] font-mono uppercase text-gray-400 mt-1">Torneos</p>
+                    </div>
+                    <div class="bg-cyber-dark/80 border border-cyber-border rounded-2xl p-4 text-center">
+                        <p id="stat-total-players" class="font-orbitron font-black text-xl text-cyber-xmasGold">0</p>
+                        <p class="text-[10px] font-mono uppercase text-gray-400 mt-1">Inscritos</p>
+                    </div>
+                    <div class="bg-cyber-dark/80 border border-cyber-border rounded-2xl p-4 text-center">
+                        <p id="stat-top-prize" class="font-orbitron font-black text-xl text-cyber-neonGreen">$0</p>
+                        <p class="text-[10px] font-mono uppercase text-gray-400 mt-1">Pozo Máx</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filtros de Torneos -->
+        <section class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-filter="all" onclick="setTournamentFilter('all')" class="ff-filter-btn active px-4 py-2 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                    Todos
+                </button>
+                <button type="button" data-filter="open" onclick="setTournamentFilter('open')" class="ff-filter-btn px-4 py-2 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                    Inscripciones Abiertas
+                </button>
+                <button type="button" data-filter="live" onclick="setTournamentFilter('live')" class="ff-filter-btn px-4 py-2 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                    En Curso
+                </button>
+                <button type="button" data-filter="finished" onclick="setTournamentFilter('finished')" class="ff-filter-btn px-4 py-2 rounded-xl font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                    Finalizados
+                </button>
+            </div>
+
+            <div class="text-xs font-mono text-gray-400">
+                <i class="fa-solid fa-circle-dot text-emerald-400 mr-1 animate-pulse"></i>
+                Sincronización en vivo activa
+            </div>
+        </section>
+
+        <!-- Grid de Torneos -->
+        <section id="tournaments-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div class="col-span-full bg-cyber-card border border-cyber-border rounded-3xl p-10 text-center text-gray-400">
+                <i class="fa-solid fa-spinner fa-spin text-2xl text-cyber-neonCyan mb-2"></i>
+                <p class="text-xs font-mono">Cargando torneos de Free Fire...</p>
+            </div>
+        </section>
+
+        <!-- Panel del Torneo Seleccionado -->
+        <section id="tournament-detail-panel" class="hidden bg-cyber-card border border-cyber-neonCyan/40 rounded-3xl p-6 space-y-6 shadow-neon-cyan">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-cyber-border pb-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="detail-status-badge" class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            ABIERTO
+                        </span>
+                        <span id="detail-rooms-badge" class="inline-block px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                            Sala 1 de 1
+                        </span>
+                    </div>
+                    <h3 id="detail-title" class="font-orbitron font-black text-xl text-white">Nombre del Torneo</h3>
+                    <p id="detail-meta" class="text-xs text-gray-400 font-mono mt-0.5">Modo • Fecha • Entrada</p>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button type="button" id="detail-register-btn" onclick="openRegisterModal(selectedTournamentId)" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-orbitron font-black text-xs uppercase tracking-wider hover:opacity-95 transition-all">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Inscribirse
+                    </button>
+                    <button type="button" onclick="closeTournamentDetail()" class="px-3 py-2.5 rounded-xl bg-cyber-dark border border-cyber-border hover:border-red-400 text-gray-300 hover:text-red-400 text-xs font-bold transition-all">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Datos de Sala Custom & Salas Totales -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-cyber-dark border border-cyber-border rounded-2xl p-4">
+                    <p class="text-[10px] font-mono uppercase text-gray-400">ID de Sala Actual</p>
+                    <p id="detail-room-id" class="font-orbitron font-bold text-base text-cyber-neonCyan mt-1">Pendiente</p>
+                </div>
+                <div class="bg-cyber-dark border border-cyber-border rounded-2xl p-4">
+                    <p class="text-[10px] font-mono uppercase text-gray-400">Contraseña Sala</p>
+                    <p id="detail-room-pass" class="font-orbitron font-bold text-base text-cyber-xmasGold mt-1">••••••••</p>
+                </div>
+                <div class="bg-cyber-dark border border-cyber-border rounded-2xl p-4">
+                    <p class="text-[10px] font-mono uppercase text-gray-400">Progreso de Salas</p>
+                    <p id="detail-rooms-progress" class="font-orbitron font-bold text-base text-purple-300 mt-1">1 / 1 Salas</p>
+                </div>
+                <div class="bg-cyber-dark border border-cyber-border rounded-2xl p-4">
+                    <p class="text-[10px] font-mono uppercase text-gray-400">Premio 1° Lugar</p>
+                    <p id="detail-prize" class="font-orbitron font-bold text-base text-cyber-neonGreen mt-1">$0.00</p>
+                </div>
+            </div>
+
+            <!-- Podio Top 1, 2 y 3 (Puntos + Kills) -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-orbitron font-bold text-sm text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-crown text-cyber-xmasGold"></i>
+                        <span>Podio Oficial (Puntos & Kills)</span>
+                    </h4>
+                    <span id="detail-podium-note" class="text-[11px] font-mono text-gray-400">
+                        Se define al completarse todas las salas del torneo
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="detail-podium-cards">
+                    <div class="bg-gradient-to-b from-amber-500/15 to-cyber-dark border border-amber-400/60 rounded-2xl p-5 text-center space-y-2 shadow-neon-gold">
+                        <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 font-orbitron font-black text-xs">
+                            🥇 1° LUGAR
+                        </span>
+                        <p id="podium-1-name" class="font-orbitron font-black text-base text-white truncate">Por definir</p>
+                        <p id="podium-1-stats" class="text-xs font-mono text-amber-300">0 PTS • 0 KILLS</p>
+                        <div class="pt-1 border-t border-amber-500/20">
+                            <p class="text-[10px] font-mono uppercase text-gray-400">Recompensa</p>
+                            <p id="podium-1-reward" class="font-orbitron font-bold text-xs text-cyber-neonGreen mt-0.5">$0.00</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-b from-slate-400/15 to-cyber-dark border border-slate-300/50 rounded-2xl p-5 text-center space-y-2">
+                        <span class="inline-block px-3 py-1 rounded-full bg-slate-300/20 text-slate-200 font-orbitron font-black text-xs">
+                            🥈 2° LUGAR
+                        </span>
+                        <p id="podium-2-name" class="font-orbitron font-black text-base text-white truncate">Por definir</p>
+                        <p id="podium-2-stats" class="text-xs font-mono text-slate-300">0 PTS • 0 KILLS</p>
+                        <div class="pt-1 border-t border-slate-500/20">
+                            <p class="text-[10px] font-mono uppercase text-gray-400">Recompensa</p>
+                            <p id="podium-2-reward" class="font-orbitron font-bold text-xs text-cyber-neonCyan mt-0.5">2 Giros Gratis</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-b from-orange-600/15 to-cyber-dark border border-orange-400/50 rounded-2xl p-5 text-center space-y-2">
+                        <span class="inline-block px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 font-orbitron font-black text-xs">
+                            🥉 3° LUGAR
+                        </span>
+                        <p id="podium-3-name" class="font-orbitron font-black text-base text-white truncate">Por definir</p>
+                        <p id="podium-3-stats" class="text-xs font-mono text-orange-300">0 PTS • 0 KILLS</p>
+                        <div class="pt-1 border-t border-orange-500/20">
+                            <p class="text-[10px] font-mono uppercase text-gray-400">Recompensa</p>
+                            <p id="podium-3-reward" class="font-orbitron font-bold text-xs text-cyber-neonCyan mt-0.5">1 Giro Gratis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reglas rápidas -->
+            <div class="bg-cyber-dark/70 border border-cyber-border rounded-2xl p-4 space-y-1.5">
+                <p class="text-[11px] font-orbitron font-bold uppercase text-cyber-neonPink">Reglas y Formato</p>
+                <p id="detail-rules" class="text-xs text-gray-300 leading-relaxed">
+                    Prohibido el uso de hacks, scripts, bugs de zona o emuladores no autorizados según la modalidad. Presentarse 10 minutos antes del inicio.
+                </p>
+            </div>
+
+            <!-- Bloque Compacto: Generar Invitación y Compartir -->
+            <div class="bg-cyber-dark border border-cyber-neonCyan/40 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-orbitron font-bold text-xs text-white uppercase tracking-wider">
+                        Invitación del Torneo
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="generateInvitationText()" class="px-3 py-1.5 rounded-lg bg-cyber-card border border-cyber-neonCyan/50 text-cyber-neonCyan hover:bg-cyber-neonCyan hover:text-black font-orbitron font-bold text-[11px] uppercase transition-all">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Generar Invitación
+                        </button>
+                        <button type="button" onclick="shareInvitationText()" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyber-neonCyan to-emerald-400 text-black font-orbitron font-black text-[11px] uppercase hover:opacity-95 transition-all">
+                            <i class="fa-solid fa-share-nodes mr-1"></i> Compartir
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="detail-invitation-textarea" rows="5" readonly placeholder="Toca 'Generar Invitación' para crear el texto con los datos del torneo..." class="w-full bg-cyber-card border border-cyber-border rounded-xl p-2.5 text-[11px] font-mono text-gray-200 leading-snug focus:outline-none focus:border-cyber-neonCyan"></textarea>
+            </div>
+
+            <!-- Tabla Completa de Jugadores Registrados -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="font-orbitron font-bold text-sm text-white uppercase tracking-wider">
+                        Jugadores Registrados & Tabla General
+                    </h4>
+                    <span id="detail-slots-count" class="text-xs font-mono text-cyber-neonCyan">0 / 48 Cupos</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-cyber-border text-gray-400 uppercase font-mono text-[10px]">
+                                <th class="p-3">Pos</th>
+                                <th class="p-3">Nickname / Equipo</th>
+                                <th class="p-3">ID Free Fire</th>
+                                <th class="p-3 text-center">Kills</th>
+                                <th class="p-3 text-center">Puntos</th>
+                                <th class="p-3 text-center">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-participants-tbody">
+                            <tr>
+                                <td colspan="6" class="p-6 text-center text-gray-500">Aún no hay jugadores inscritos en este torneo.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal de Inscripción -->
+    <div id="register-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-cyber-card border border-cyber-neonCyan/50 rounded-3xl p-6 space-y-5 shadow-neon-cyan">
+            <div class="flex items-center justify-between border-b border-cyber-border pb-3">
+                <h3 class="font-orbitron font-bold text-base text-white uppercase">
+                    Inscribirse al <span class="text-cyber-neonCyan">Torneo</span>
+                </h3>
+                <button type="button" onclick="closeRegisterModal()" class="text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="tournament-register-form" onsubmit="submitTournamentRegistration(event)" class="space-y-4">
+                <input type="hidden" id="reg-tournament-id">
+
+                <div class="bg-cyber-dark border border-cyber-border rounded-2xl p-3.5 flex items-center justify-between text-xs">
+                    <span class="text-gray-400">Torneo:</span>
+                    <span id="reg-tournament-name" class="font-bold text-white">-</span>
+                </div>
+
+                <div class="bg-cyber-dark border border-cyber-border rounded-2xl p-3.5 flex items-center justify-between text-xs">
+                    <span class="text-gray-400">Costo de inscripción:</span>
+                    <span id="reg-tournament-fee" class="font-orbitron font-bold text-cyber-neonGreen">GRATIS</span>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="reg-ff-id" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">
+                        ID de Free Fire *
+                    </label>
+                    <input type="text" id="reg-ff-id" pattern="[0-9]{5,15}" placeholder="Ej. 123456789" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs font-mono focus:outline-none focus:border-cyber-neonCyan">
+                    <div id="reg-id-check-status" class="hidden p-3 rounded-xl text-xs border leading-relaxed"></div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="reg-nickname" class="block text-[11px] font-bold uppercase text-gray-300">
+                        Nickname en Juego / Nombre de Escuadra *
+                    </label>
+                    <input type="text" id="reg-nickname" maxlength="30" placeholder="Ej. ZENITH_PRO o Team Cobra" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-cyber-neonCyan">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="reg-whatsapp" class="block text-[11px] font-bold uppercase text-gray-300">
+                        WhatsApp de Contacto (Opcional)
+                    </label>
+                    <input type="tel" id="reg-whatsapp" placeholder="Ej. +593 99 123 4567" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs font-mono focus:outline-none focus:border-cyber-neonCyan">
+                </div>
+
+                <button type="submit" id="reg-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyber-neonCyan to-emerald-400 text-black font-orbitron font-black text-xs uppercase tracking-wider hover:opacity-95 transition-all shadow-neon-cyan">
+                    Confirmar Inscripción
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="ff-toast" class="fixed bottom-5 right-5 z-50 max-w-sm bg-cyber-card border border-cyber-neonCyan rounded-2xl p-4 shadow-neon-cyan transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <p id="ff-toast-title" class="font-orbitron font-bold text-xs text-cyber-neonCyan uppercase"></p>
+        <p id="ff-toast-msg" class="text-xs text-gray-200 mt-1"></p>
+    </div>
+
+    <script type="module" src="torneofreefire.js"></script>
+</body>
+</html>
