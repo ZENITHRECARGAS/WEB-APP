@@ -700,6 +700,15 @@
                                 </span>
                             </div>
                             <div class="py-3.5 flex items-center justify-between gap-4">
+                                <span class="text-slate-400">Número de teléfono</span>
+                                <div class="flex items-center justify-end gap-2.5 flex-wrap">
+                                    <span id="prof-phone" class="font-mono font-semibold text-slate-200">—</span>
+                                    <span id="prof-phone-badge" class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 font-bold text-[11px] flex items-center gap-1">
+                                        <i class="fa-solid fa-circle-xmark"></i> No verificado
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="py-3.5 flex items-center justify-between gap-4">
                                 <span class="text-slate-400">Saldo Billetera</span>
                                 <span id="prof-saldo" class="font-mono font-bold text-emerald-400">$0.00</span>
                             </div>
@@ -718,20 +727,39 @@
                         </div>
 
                         <div id="profile-edit-box" class="hidden pt-4 border-t border-slate-800 space-y-3 text-xs">
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label class="block text-slate-400 mb-1">Nombre visible</label>
                                     <input type="text" id="edit-prof-name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-400">
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Número de teléfono</label>
+                                    <input type="tel" id="edit-prof-phone" placeholder="Ej. 0999999999 o +593..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-400">
                                 </div>
                                 <div>
                                     <label class="block text-slate-400 mb-1">ID de Jugador</label>
                                     <input type="text" id="edit-prof-playerid" placeholder="Ej. 12790483964" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-400">
                                 </div>
                             </div>
-                            <div class="flex justify-end gap-2">
-                                <button type="button" onclick="toggleProfileEditMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">Cancelar</button>
-                                <button type="button" onclick="saveProfileEdit()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">Guardar cambios</button>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="sendPhoneOtpFromProfile()" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 font-bold transition">
+                                        <i class="fa-brands fa-whatsapp mr-1"></i> Enviar código
+                                    </button>
+                                    <input type="text" id="phone-otp-code-input" maxlength="6" placeholder="Código OTP" class="w-28 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-400">
+                                    <button type="button" onclick="verifyPhoneOtpFromProfile()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-300 font-bold transition">
+                                        Verificar teléfono
+                                    </button>
+                                </div>
+
+                                <div class="flex justify-end gap-2">
+                                    <button type="button" onclick="toggleProfileEditMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">Cancelar</button>
+                                    <button type="button" onclick="saveProfileEdit()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">Guardar cambios</button>
+                                </div>
                             </div>
+
+                            <p id="phone-otp-status-msg" class="hidden text-[11px] font-mono"></p>
                         </div>
                     </div>
 
@@ -1238,6 +1266,87 @@
     </div>
 
     <script>
+        const BOT_API_BASE = window.ZENITH_BOT_API || "http://localhost:3001";
+
+        function setPhoneVerificationUI(phone, verified) {
+            const phoneEl = document.getElementById("prof-phone");
+            const badgeEl = document.getElementById("prof-phone-badge");
+            if (phoneEl) {
+                phoneEl.textContent = phone && String(phone).trim() ? String(phone).trim() : "—";
+            }
+            if (!badgeEl) return;
+
+            if (verified) {
+                badgeEl.className = "px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-400 font-bold text-[11px] flex items-center gap-1";
+                badgeEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Verificado`;
+            } else {
+                badgeEl.className = "px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 font-bold text-[11px] flex items-center gap-1";
+                badgeEl.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> No verificado`;
+            }
+        }
+
+        function showPhoneOtpStatus(message, isSuccess = false) {
+            const msgEl = document.getElementById("phone-otp-status-msg");
+            if (!msgEl) return;
+            msgEl.textContent = message;
+            msgEl.classList.remove("hidden", "text-emerald-400", "text-rose-400", "text-cyan-300");
+            msgEl.classList.add(isSuccess ? "text-emerald-400" : "text-rose-400");
+        }
+
+        async function sendPhoneOtpFromProfile() {
+            const inputEl = document.getElementById("edit-prof-phone");
+            const phone = (inputEl?.value || document.getElementById("prof-phone")?.textContent || "").trim();
+            if (!phone || phone === "—") {
+                showPhoneOtpStatus("Ingresa un número de teléfono primero.", false);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${BOT_API_BASE}/api/send-phone-otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ phone })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showPhoneOtpStatus(data.error || "No se pudo enviar el código.", false);
+                    return;
+                }
+                setPhoneVerificationUI(phone, false);
+                showPhoneOtpStatus("Código enviado por WhatsApp. Escríbelo y pulsa Verificar teléfono.", true);
+            } catch (err) {
+                showPhoneOtpStatus("Error de conexión con el servidor del bot.", false);
+            }
+        }
+
+        async function verifyPhoneOtpFromProfile() {
+            const phone = (document.getElementById("edit-prof-phone")?.value || document.getElementById("prof-phone")?.textContent || "").trim();
+            const code = (document.getElementById("phone-otp-code-input")?.value || "").trim();
+
+            if (!phone || phone === "—" || !code) {
+                showPhoneOtpStatus("Ingresa el teléfono y el código OTP.", false);
+                return;
+            }
+
+            try {
+                const res = await fetch(`${BOT_API_BASE}/api/verify-phone-otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ phone, code })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok || !data.verified) {
+                    setPhoneVerificationUI(phone, false);
+                    showPhoneOtpStatus(data.error || "Código incorrecto.", false);
+                    return;
+                }
+                setPhoneVerificationUI(phone, true);
+                showPhoneOtpStatus("Teléfono verificado correctamente.", true);
+            } catch (err) {
+                showPhoneOtpStatus("Error al verificar el código.", false);
+            }
+        }
+
         function syncFreeFireSlidingPill(animateBounce = false) {
             const track = document.getElementById("ff-category-tabs");
             const pill = document.getElementById("ff-sliding-pill");
@@ -1261,7 +1370,10 @@
         }
 
         window.addEventListener("resize", () => syncFreeFireSlidingPill(false));
-        document.addEventListener("DOMContentLoaded", () => setTimeout(() => syncFreeFireSlidingPill(false), 60));
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => syncFreeFireSlidingPill(false), 60);
+            setPhoneVerificationUI("—", false);
+        });
 
         function openBenefitsModal() {
             document.getElementById("benefits-modal").classList.remove("hidden");
@@ -1303,6 +1415,8 @@
             if (!box) return;
             box.classList.toggle("hidden");
             document.getElementById("edit-prof-name").value = document.getElementById("subscreen-title")?.textContent || "";
+            const phone = document.getElementById("prof-phone")?.textContent || "";
+            document.getElementById("edit-prof-phone").value = phone === "—" ? "" : phone;
             const pid = document.getElementById("prof-playerid")?.textContent || "";
             document.getElementById("edit-prof-playerid").value = pid === "—" ? "" : pid;
         }
