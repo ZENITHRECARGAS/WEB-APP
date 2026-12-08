@@ -2,206 +2,978 @@
 <html lang="es" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0a0b10">
-    <title>ZenithRecargas | Admin Ruleta</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Ruleta — Zenith Recargas</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
                     colors: {
                         cyber: {
-                            dark: '#0a0b10',
-                            card: '#121420',
-                            border: '#2a2f4c',
-                            neonCyan: '#00f0ff',
-                            neonPurple: '#b000ff',
+                            dark: '#070b14',
+                            card: '#0d1424',
+                            border: '#1e293b',
+                            neonCyan: '#00f3ff',
                             neonPink: '#ff007f',
-                            neonGreen: '#00ff66'
+                            neonPurple: '#9d4edd',
+                            neonGreen: '#00ff9d',
+                            xmasGold: '#fbbf24'
                         }
                     },
                     boxShadow: {
-                        'neon-cyan': '0 0 15px rgba(0, 240, 255, 0.35)',
-                        'neon-pink': '0 0 15px rgba(255, 0, 127, 0.35)'
+                        'neon-cyan': '0 0 18px rgba(0, 243, 255, 0.25)',
+                        'neon-pink': '0 0 18px rgba(255, 0, 127, 0.25)'
                     }
                 }
             }
-        }
+        };
     </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="adminruleta.css">
+    <style>
+        body {
+            background-color: #070b14;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+    </style>
 </head>
-<body class="admin-shell admin-bg text-white flex flex-col justify-between selection:bg-cyan-500 selection:text-black">
+<body class="min-h-screen flex flex-col">
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 backdrop-blur-md bg-cyber-dark/95 border-b border-cyber-border admin-safe-top">
-        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 min-h-[72px] py-2 flex items-center justify-between gap-2">
-            <div class="flex items-center space-x-2.5 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-tr from-cyber-neonPink to-cyber-neonCyan p-0.5 flex items-center justify-center shadow-neon-pink">
-                    <div class="w-full h-full bg-cyber-dark rounded-[10px] flex items-center justify-center">
-                        <i class="fa-solid fa-sliders text-cyber-neonPink text-base sm:text-xl"></i>
-                    </div>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="font-orbitron font-black text-base sm:text-xl tracking-wider text-white truncate">
-                        ADMIN <span class="text-cyber-neonCyan">RULETA</span>
-                    </h1>
-                    <p class="text-[9px] sm:text-[10px] text-gray-400 tracking-widest uppercase truncate">Control Total de Modos, Líneas y Giros</p>
-                </div>
+    <!-- Pantalla de Acceso Restringido Admin -->
+    <div id="admin-login-screen" class="fixed inset-0 z-50 bg-cyber-dark flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-cyber-card border border-cyber-border rounded-3xl p-8 text-center space-y-6 shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyber-neonCyan text-2xl shadow-neon-cyan">
+                <i class="fa-solid fa-shield-halved"></i>
             </div>
-
-            <div class="flex items-center space-x-2 shrink-0">
-                <a href="ruleta.html" class="touch-btn px-3 py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-cyber-neonCyan text-xs font-semibold text-cyber-neonCyan transition-all flex items-center space-x-1.5">
-                    <i class="fa-solid fa-dharmachakra"></i>
-                    <span>Ver Ruleta</span>
-                </a>
-                <a href="index.html" class="touch-btn px-3 py-2 rounded-xl bg-cyber-card border border-cyber-border hover:border-white text-xs font-semibold text-gray-200 transition-all hidden sm:flex items-center space-x-1.5">
-                    <i class="fa-solid fa-store"></i>
-                    <span>Tienda</span>
-                </a>
+            <div class="space-y-1">
+                <h1 class="font-orbitron font-black text-xl text-white tracking-wider">ADMIN <span class="text-cyber-neonCyan">RULETA</span></h1>
+                <p class="text-xs text-gray-400">Acceso exclusivo para administradores autorizados de Zenith Recargas.</p>
             </div>
+            <button onclick="loginAdminRuleta()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyber-neonCyan to-blue-600 text-black font-orbitron font-bold text-xs uppercase tracking-wider shadow-neon-cyan hover:opacity-95 transition-all flex items-center justify-center space-x-2">
+                <i class="fa-brands fa-google text-sm"></i>
+                <span>Ingresar con Google Admin</span>
+            </button>
+            <a href="admin.html" class="block text-xs text-gray-400 hover:text-cyber-neonCyan transition-colors">
+                ← Volver al Panel Principal Admin
+            </a>
         </div>
-    </header>
+    </div>
 
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
+    <!-- Panel Principal -->
+    <div id="admin-main-content" class="hidden flex-grow flex flex-col">
 
-        <!-- SELECTOR DE MODO A EDITAR -->
-        <section class="bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-6 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                    <h2 class="font-orbitron font-bold text-sm sm:text-base uppercase tracking-wider text-white">
-                        1. Selecciona el Modo de Ruleta
+        <!-- Header -->
+        <header class="sticky top-0 z-40 bg-cyber-card/90 backdrop-blur-md border-b border-cyber-border">
+            <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <a href="admin.html" class="px-3 py-2 rounded-xl bg-cyber-dark border border-cyber-border hover:border-cyber-neonCyan text-xs font-bold text-gray-200 hover:text-cyber-neonCyan transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Admin</span>
+                    </a>
+                    <h1 class="font-orbitron font-black text-sm sm:text-lg tracking-wider text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-cyber-neonCyan"></i>
+                        <span>CONFIGURACIÓN <span class="text-cyber-neonCyan">RULETA</span></span>
+                    </h1>
+                </div>
+
+                <div class="flex items-center space-x-2.5">
+                    <a href="ruleta.html" target="_blank" class="px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyber-neonCyan text-xs font-bold hover:bg-cyber-neonCyan hover:text-black transition-all flex items-center space-x-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                        <span>Ver Ruleta</span>
+                    </a>
+                    <button onclick="logoutAdminRuleta()" class="px-3 py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-400 hover:bg-red-500 hover:text-black text-xs font-bold transition-all">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido -->
+        <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
+
+            <!-- Selector de Modo de Ruleta (Sincronizado con ruleta.js) -->
+            <section class="bg-cyber-card border border-cyber-border rounded-3xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-orbitron font-bold text-sm text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-dharmachakra text-cyber-neonCyan"></i>
+                        <span>Seleccionar Ruleta a Configurar</span>
                     </h2>
-                    <p class="text-xs text-gray-400">Edita nombre, costo por giro, estado y cada uno de los 8 gajos/líneas.</p>
+                    <span class="text-[11px] font-mono text-gray-400">Conectado a <code class="text-cyber-neonCyan">ruleta_config</code></span>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="normalizarProbabilidades()" class="touch-btn px-3.5 py-2 rounded-xl bg-cyber-dark border border-cyber-border hover:border-cyber-neonCyan text-xs font-semibold text-gray-200 cursor-pointer transition-all">
-                        <i class="fa-solid fa-scale-balanced mr-1 text-cyber-neonCyan"></i> Ajustar a 100%
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <button type="button" data-admin-mode="normal" onclick="selectAdminRuletaMode('normal')" class="admin-mode-btn py-3 px-4 rounded-2xl border border-cyber-neonCyan bg-cyan-500/15 text-cyber-neonCyan font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                        Normal
                     </button>
-                    <button type="button" onclick="restaurarModoPorDefecto()" class="touch-btn px-3.5 py-2 rounded-xl bg-cyber-dark border border-cyber-border hover:border-amber-400 text-xs font-semibold text-amber-300 cursor-pointer transition-all">
-                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Modo
+                    <button type="button" data-admin-mode="pro" onclick="selectAdminRuletaMode('pro')" class="admin-mode-btn py-3 px-4 rounded-2xl border border-cyber-border bg-cyber-dark text-gray-300 hover:border-amber-400 hover:text-amber-300 font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                        Pro
                     </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                <button type="button" data-admin-mode="normal" onclick="selectAdminMode('normal')" class="admin-mode-btn active py-3 px-3 rounded-2xl border border-cyber-neonCyan bg-cyan-500/15 text-cyber-neonCyan font-orbitron font-bold text-xs uppercase cursor-pointer transition-all">
-                    Normal
-                </button>
-                <button type="button" data-admin-mode="pro" onclick="selectAdminMode('pro')" class="admin-mode-btn py-3 px-3 rounded-2xl border border-cyber-border bg-cyber-dark text-gray-300 hover:border-amber-400 font-orbitron font-bold text-xs uppercase cursor-pointer transition-all">
-                    Pro
-                </button>
-                <button type="button" data-admin-mode="premium" onclick="selectAdminMode('premium')" class="admin-mode-btn py-3 px-3 rounded-2xl border border-cyber-border bg-cyber-dark text-gray-300 hover:border-cyber-neonPink font-orbitron font-bold text-xs uppercase cursor-pointer transition-all">
-                    Premium
-                </button>
-                <button type="button" data-admin-mode="exclusive" onclick="selectAdminMode('exclusive')" class="admin-mode-btn py-3 px-3 rounded-2xl border border-cyber-border bg-cyber-dark text-gray-300 hover:border-purple-400 font-orbitron font-bold text-xs uppercase cursor-pointer transition-all">
-                    Exclusive
-                </button>
-            </div>
-        </section>
-
-        <!-- AJUSTES GENERALES DEL MODO -->
-        <section class="bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyber-border pb-3">
-                <h2 class="font-orbitron font-bold text-sm sm:text-base uppercase tracking-wider text-white flex items-center space-x-2">
-                    <i class="fa-solid fa-gear text-cyber-neonCyan"></i>
-                    <span>2. Configuración General del Modo</span>
-                </h2>
-                <span id="admin-total-chance-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-500/15 border border-cyan-500/40 text-cyber-neonCyan">
-                    Total Probabilidad: 100.00%
-                </span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="space-y-1.5">
-                    <label for="adminModeNameInput" class="block text-xs font-bold text-gray-300 uppercase">Nombre del Modo</label>
-                    <input type="text" id="adminModeNameInput" oninput="updateModeMetaFromInputs()" class="android-input w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-2.5 text-white text-sm focus:outline-none focus:border-cyber-neonCyan">
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="adminSpinCostInput" class="block text-xs font-bold text-gray-300 uppercase">Costo por Giro ($)</label>
-                    <input type="number" inputmode="decimal" step="0.05" min="0" id="adminSpinCostInput" oninput="updateModeMetaFromInputs()" class="android-input w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-2.5 text-cyber-neonGreen font-orbitron font-bold focus:outline-none focus:border-cyber-neonCyan">
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="adminModeEnabledSelect" class="block text-xs font-bold text-gray-300 uppercase">Estado del Modo</label>
-                    <select id="adminModeEnabledSelect" onchange="updateModeMetaFromInputs()" class="android-input w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-cyber-neonCyan">
-                        <option value="true">Activo (Disponible)</option>
-                        <option value="false">Pausado / Bloqueado</option>
-                    </select>
-                </div>
-
-                <div class="space-y-1.5">
-                    <label for="adminSpinDurationInput" class="block text-xs font-bold text-gray-300 uppercase">Duración Giro (ms)</label>
-                    <input type="number" inputmode="numeric" step="100" min="1000" max="10000" id="adminSpinDurationInput" oninput="updateModeMetaFromInputs()" class="android-input w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-2.5 text-white font-mono focus:outline-none focus:border-cyber-neonCyan">
-                </div>
-            </div>
-        </section>
-
-        <!-- EDITOR DE LOS 8 PREMIOS Y PROBABILIDADES + VISTA PREVIA -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-
-            <!-- 8 LÍNEAS / PREMIOS -->
-            <section class="lg:col-span-8 bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyber-border pb-3">
-                    <h2 class="font-orbitron font-bold text-sm sm:text-base uppercase tracking-wider text-white flex items-center space-x-2">
-                        <i class="fa-solid fa-list-ol text-cyber-neonPink"></i>
-                        <span>3. Premios y Probabilidades (8 Líneas)</span>
-                    </h2>
-                    <span class="text-xs font-mono text-gray-400">Visible en la ruleta</span>
-                </div>
-
-                <div id="admin-prizes-editor" class="space-y-3"></div>
-
-                <div class="pt-2">
-                    <button type="button" id="saveRuletaConfigBtn" onclick="guardarConfiguracionRuleta()" class="touch-btn w-full py-4 rounded-2xl bg-gradient-to-r from-cyber-neonCyan via-blue-500 to-cyber-neonPink text-black font-orbitron font-black text-xs sm:text-sm uppercase tracking-wider shadow-neon-cyan hover:opacity-95 transition-all cursor-pointer disabled:opacity-50">
-                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> GUARDAR CAMBIOS EN FIRESTORE
+                    <button type="button" data-admin-mode="premium" onclick="selectAdminRuletaMode('premium')" class="admin-mode-btn py-3 px-4 rounded-2xl border border-cyber-border bg-cyber-dark text-gray-300 hover:border-cyber-neonPink hover:text-cyber-neonPink font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                        Premium
+                    </button>
+                    <button type="button" data-admin-mode="exclusive" onclick="selectAdminRuletaMode('exclusive')" class="admin-mode-btn py-3 px-4 rounded-2xl border border-cyber-border bg-cyber-dark text-gray-300 hover:border-purple-400 hover:text-purple-300 font-orbitron font-bold text-xs uppercase tracking-wider transition-all">
+                        Exclusive
                     </button>
                 </div>
-
-                <div id="admin-save-feedback" class="hidden p-3.5 rounded-2xl text-xs border"></div>
             </section>
 
-            <!-- VISTA PREVIA EN VIVO + RECLAMOS RECIENTES -->
-            <aside class="lg:col-span-4 space-y-6">
-
-                <!-- VISTA PREVIA DE LISTA DE PREMIOS -->
-                <div class="bg-cyber-card/95 border border-cyber-border rounded-3xl p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center justify-between border-b border-cyber-border pb-3">
-                        <h3 class="font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider text-white flex items-center space-x-2">
-                            <i class="fa-solid fa-gift text-cyber-neonPink"></i>
-                            <span>Vista Previa Premios</span>
-                        </h3>
-                        <span class="text-[10px] font-mono text-gray-400">8 Líneas</span>
+            <!-- Estadísticas Rápidas del Modo Activo -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-mono uppercase text-gray-400">Estado (<span id="stat-mode-name">NORMAL</span>)</p>
+                        <p id="stat-wheel-status" class="font-orbitron font-black text-lg text-emerald-400 mt-1">ACTIVA</p>
                     </div>
-                    <ul id="admin-preview-prizes-list" class="space-y-2 text-xs"></ul>
+                    <i class="fa-solid fa-power-off text-2xl text-emerald-400/70"></i>
+                </div>
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-mono uppercase text-gray-400">Costo Saldo</p>
+                        <p id="stat-saldo-cost" class="font-orbitron font-black text-lg text-cyber-neonGreen mt-1">$0.10</p>
+                    </div>
+                    <i class="fa-solid fa-wallet text-2xl text-cyber-neonGreen/70"></i>
+                </div>
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-mono uppercase text-gray-400">Costo Points</p>
+                        <p id="stat-points-cost" class="font-orbitron font-black text-lg text-cyber-xmasGold mt-1">20 PTS</p>
+                    </div>
+                    <i class="fa-solid fa-coins text-2xl text-cyber-xmasGold/70"></i>
+                </div>
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[11px] font-mono uppercase text-gray-400">Suma Probabilidades</p>
+                        <p id="stat-total-chance" class="font-orbitron font-black text-lg text-cyber-neonCyan mt-1">81.30%</p>
+                    </div>
+                    <i class="fa-solid fa-chart-pie text-2xl text-cyber-neonCyan/70"></i>
+                </div>
+            </div>
+
+            <!-- Agregar Giro Gratis por Correo -->
+            <section class="bg-cyber-card border border-emerald-500/40 rounded-3xl p-6 space-y-5 shadow-lg">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyber-border pb-4">
+                    <h2 class="font-orbitron font-bold text-base text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-ticket text-cyber-neonGreen"></i>
+                        <span>Agregar Giro Gratis</span>
+                    </h2>
+                    <span class="text-[11px] font-mono text-emerald-400">Sincronizado con <code>users.freeSpins</code> en ruleta.html</span>
                 </div>
 
-                <!-- RECLAMOS / GIROS RECIENTES -->
-                <div class="bg-cyber-card/90 border border-cyber-border rounded-3xl p-4 sm:p-6 space-y-4">
-                    <div class="flex items-center justify-between border-b border-cyber-border pb-3">
-                        <h3 class="font-orbitron font-bold text-xs sm:text-sm uppercase tracking-wider text-white flex items-center space-x-2">
-                            <i class="fa-solid fa-bell text-cyber-neonCyan"></i>
-                            <span>Notificaciones / Reclamos</span>
-                        </h3>
+                <form onsubmit="assignFreeSpins(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2 space-y-1.5">
+                            <label for="free-spin-emails" class="block text-[11px] font-bold uppercase text-cyber-neonCyan">
+                                PARA: ELEGIR LOS CORREO
+                            </label>
+                            <textarea
+                                id="free-spin-emails"
+                                rows="2"
+                                placeholder="Ej. cliente1@gmail.com, cliente2@gmail.com"
+                                required
+                                class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs font-mono focus:outline-none focus:border-cyber-neonCyan"
+                            ></textarea>
+                            <p class="text-[10px] text-gray-400">Escribe uno o varios correos separados por coma, espacio o salto de línea.</p>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="free-spin-count" class="block text-[11px] font-bold uppercase text-cyber-xmasGold">
+                                CUANTO GIRO GRATIS:
+                            </label>
+                            <input
+                                type="number"
+                                id="free-spin-count"
+                                min="1"
+                                max="100"
+                                value="1"
+                                required
+                                class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs font-mono font-bold focus:outline-none focus:border-cyber-neonCyan"
+                            >
+                            <p class="text-[10px] text-gray-400">Cantidad de giros gratis a sumar a cada correo.</p>
+                        </div>
                     </div>
-                    <div id="admin-claims-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 text-xs">
-                        <p class="text-gray-500 text-center py-4">Cargando notificaciones...</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div class="space-y-1.5">
+                            <label for="free-spin-wheel" class="block text-[11px] font-bold uppercase text-cyber-neonPink">
+                                PARA QUE RULETA
+                            </label>
+                            <select
+                                id="free-spin-wheel"
+                                required
+                                class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs font-bold focus:outline-none focus:border-cyber-neonCyan"
+                            >
+                                <option value="normal">Ruleta Normal ($0.10 / 20 PTS)</option>
+                                <option value="pro">Ruleta Pro ($1.00 / 100 PTS)</option>
+                                <option value="premium">Ruleta Premium ($2.50 / 250 PTS)</option>
+                                <option value="exclusive">Ruleta Exclusive ($5.00 / 500 PTS)</option>
+                                <option value="all">Todas las Ruletas (1 en cada modo)</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="free-spin-reason" class="block text-[11px] font-bold uppercase text-gray-300">
+                                MOTIVO:
+                            </label>
+                            <input
+                                type="text"
+                                id="free-spin-reason"
+                                placeholder="Ej. Premio por compra o promo especial"
+                                maxlength="120"
+                                required
+                                class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-4 py-2.5 text-white text-xs focus:outline-none focus:border-cyber-neonCyan"
+                            >
+                        </div>
+
+                        <div>
+                            <button
+                                type="submit"
+                                class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyber-neonCyan text-black font-orbitron font-black text-xs uppercase tracking-wider hover:opacity-95 transition-all shadow-neon-cyan"
+                            >
+                                <i class="fa-solid fa-gift mr-1.5"></i> Dar Giro Gratis
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Tabla de Giros Gratis Asignados -->
+                <div class="pt-3 border-t border-cyber-border/70 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-orbitron font-bold text-xs text-emerald-300 uppercase tracking-wider">
+                            Correos con Giros Gratis Asignados
+                        </h3>
+                        <span id="free-spins-total-badge" class="text-[11px] font-mono text-gray-400">0 registros</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="border-b border-cyber-border text-gray-400 uppercase font-mono text-[10px]">
+                                    <th class="p-3">Correo</th>
+                                    <th class="p-3">Giros Gratis</th>
+                                    <th class="p-3">Para Qué Ruleta</th>
+                                    <th class="p-3">Motivo</th>
+                                    <th class="p-3 text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="free-spins-tbody">
+                                <tr>
+                                    <td colspan="5" class="p-5 text-center text-gray-500">Cargando giros gratis...</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
+            </section>
 
-            </aside>
-        </div>
-    </main>
+            <!-- Ajustes Generales del Modo Seleccionado -->
+            <section class="bg-cyber-card border border-cyber-border rounded-3xl p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-cyber-border pb-4">
+                    <h2 class="font-orbitron font-bold text-base text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-gear text-cyber-neonCyan"></i>
+                        <span>Parámetros de Ruleta <span id="cfg-title-mode" class="text-cyber-neonCyan">NORMAL</span></span>
+                    </h2>
+                    <button type="button" onclick="resetCurrentModeDefaults()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-black text-[11px] font-bold transition-all">
+                        Restaurar Valores Base
+                    </button>
+                </div>
 
-    <footer class="mt-10 border-t border-cyber-border bg-cyber-card/60 py-6 px-4 text-center text-xs text-gray-500 admin-safe-bottom">
-        ZenithRecargas AdminRuleta &copy; 2026
-    </footer>
+                <form onsubmit="saveGeneralModeSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold uppercase text-gray-400">Estado</label>
+                        <select id="cfg-mode-enabled" class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-3 text-white text-xs font-bold focus:outline-none focus:border-cyber-neonCyan">
+                            <option value="true">✅ Activa</option>
+                            <option value="false">⛔ Pausada</option>
+                        </select>
+                    </div>
 
-    <script type="module" src="adminruleta.js"></script>
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold uppercase text-gray-400">Costo Saldo ($)</label>
+                        <input type="number" id="cfg-mode-cost" min="0" step="0.01" value="0.10" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-3 text-cyber-neonGreen text-xs font-mono font-bold focus:outline-none focus:border-cyber-neonCyan">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold uppercase text-gray-400">Costo Points (PTS)</label>
+                        <input type="number" id="cfg-mode-points-cost" min="1" step="1" value="20" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-3 text-cyber-xmasGold text-xs font-mono font-bold focus:outline-none focus:border-cyber-neonCyan">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold uppercase text-gray-400">Duración Giro (ms)</label>
+                        <input type="number" id="cfg-mode-duration" min="1000" max="10000" step="100" value="4500" required class="w-full bg-cyber-dark border border-cyber-border rounded-xl px-3.5 py-3 text-white text-xs font-mono font-bold focus:outline-none focus:border-cyber-neonCyan">
+                    </div>
+
+                    <div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-cyber-neonCyan text-black font-orbitron font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all shadow-neon-cyan">
+                            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Guardar Modo
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Editor de las 8 Líneas / Casillas de la Ruleta -->
+            <section class="bg-cyber-card border border-cyber-border rounded-3xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-orbitron font-bold text-base text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-dharmachakra text-cyber-neonPink"></i>
+                        <span>8 Casillas de Ruleta <span id="prizes-title-mode" class="text-cyber-neonPink">NORMAL</span></span>
+                    </h2>
+                    <button type="button" onclick="saveAll8Prizes()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyber-neonPink to-purple-600 text-white font-orbitron font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all shadow-neon-pink">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Guardar Todas las Casillas
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-cyber-border text-gray-400 uppercase font-mono text-[10px]">
+                                <th class="p-3">#</th>
+                                <th class="p-3">Etiqueta Premio</th>
+                                <th class="p-3">Tipo</th>
+                                <th class="p-3 text-center">¿Diamantes?</th>
+                                <th class="p-3 text-center">¿Mostrar en Lista?</th>
+                                <th class="p-3">Prob. (%)</th>
+                                <th class="p-3">Colores</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-wheel-prizes-tbody">
+                            <tr>
+                                <td colspan="7" class="p-6 text-center text-gray-500">Cargando casillas...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Últimos Giros de Usuarios -->
+            <section class="bg-cyber-card border border-cyber-border rounded-3xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-orbitron font-bold text-base text-white uppercase tracking-wider flex items-center space-x-2">
+                        <i class="fa-solid fa-list-check text-cyber-neonCyan"></i>
+                        <span>Actividad Reciente de Giros</span>
+                    </h2>
+                    <button onclick="loadRecentSpins()" class="px-3 py-1.5 rounded-xl bg-cyber-dark border border-cyber-border hover:border-cyber-neonCyan text-[11px] font-bold text-cyber-neonCyan transition-all">
+                        <i class="fa-solid fa-rotate mr-1"></i> Actualizar
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-cyber-border text-gray-400 uppercase font-mono text-[10px]">
+                                <th class="p-3">Fecha</th>
+                                <th class="p-3">Usuario / UID</th>
+                                <th class="p-3">Ruleta</th>
+                                <th class="p-3">Premio</th>
+                                <th class="p-3">Método</th>
+                                <th class="p-3">ID Jugador</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-recent-spins-tbody">
+                            <tr>
+                                <td colspan="6" class="p-6 text-center text-gray-500">Cargando giros recientes...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 max-w-sm bg-cyber-card border border-cyber-neonCyan rounded-2xl p-4 shadow-neon-cyan transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <p id="toast-title" class="font-orbitron font-bold text-xs text-cyber-neonCyan uppercase"></p>
+        <p id="toast-msg" class="text-xs text-gray-200 mt-1"></p>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged,
+            setPersistence,
+            browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            deleteDoc,
+            collection,
+            onSnapshot,
+            collectionGroup,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'poor-point';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "AIzaSyCUiQaampVsnUryYS9BamEQ761vFJPDyp4",
+            authDomain: "poor-point.firebaseapp.com",
+            projectId: "poor-point",
+            storageBucket: "poor-point.firebasestorage.app",
+            messagingSenderId: "159292993963",
+            appId: "1:159292993963:web:7566a4ac37a15ee94122ee"
+        };
+
+        const ALLOWED_ADMIN_EMAILS = ["delrosarioandy63@gmail.com"];
+
+        // Estructura base idéntica a ruleta.js
+        const DEFAULT_RULETA_MODES = {
+            normal: {
+                name: "Normal",
+                cost: 0.10,
+                pointsCost: 20,
+                enabled: true,
+                spinDurationMs: 4500,
+                prizes: [
+                    { label: "110 DIAMANTE", type: "reward", isDiamond: true, showInList: true, chance: 0.25, color: "#142838", accent: "#00f0ff" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 20.00, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "Pase Booya", type: "reward", isDiamond: false, showInList: true, chance: 1.05, color: "#271436", accent: "#ff007f" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 20.00, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 20.00, color: "#122e24", accent: "#00ff66" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 20.00, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "110 DIAMANTE", type: "reward", isDiamond: true, showInList: false, chance: 0.00, color: "#2b1624", accent: "#b000ff" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: false, chance: 0.00, color: "#1c1f30", accent: "#94a3b8" }
+                ]
+            },
+            pro: {
+                name: "Pro",
+                cost: 1.00,
+                pointsCost: 100,
+                enabled: true,
+                spinDurationMs: 4500,
+                prizes: [
+                    { label: "341 DIAMANTE", type: "reward", isDiamond: true, showInList: true, chance: 0.50, color: "#142838", accent: "#00f0ff" },
+                    { label: "SIN PREMIO", type: "none", isDiamond: false, showInList: true, chance: 19.5125, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "PASE BOOYA PREMIUM", type: "reward", isDiamond: false, showInList: true, chance: 1.50, color: "#271436", accent: "#ff007f" },
+                    { label: "SIN PREMIO", type: "none", isDiamond: false, showInList: true, chance: 19.5125, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "110 Diamante", type: "reward", isDiamond: true, showInList: true, chance: 3.25, color: "#122e24", accent: "#00ff66" },
+                    { label: "SIN PREMIO", type: "none", isDiamond: false, showInList: true, chance: 19.5125, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "341 DIAMANTE", type: "reward", isDiamond: true, showInList: false, chance: 0.00, color: "#2b1624", accent: "#b000ff" },
+                    { label: "SIN PREMIO", type: "none", isDiamond: false, showInList: true, chance: 19.5125, color: "#1c1f30", accent: "#94a3b8" }
+                ]
+            },
+            premium: {
+                name: "Premium",
+                cost: 2.50,
+                pointsCost: 250,
+                enabled: true,
+                spinDurationMs: 4500,
+                prizes: [
+                    { label: "572 Diamantes", type: "reward", isDiamond: true, showInList: true, chance: 2.00, color: "#142838", accent: "#00f0ff" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 18.75, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "Tarjeta Mensual", type: "reward", isDiamond: false, showInList: true, chance: 1.50, color: "#271436", accent: "#ff007f" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 18.75, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "341 Diamantes", type: "reward", isDiamond: true, showInList: true, chance: 2.75, color: "#122e24", accent: "#00ff66" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 18.75, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "Pase Booya", type: "reward", isDiamond: false, showInList: true, chance: 3.00, color: "#2b1624", accent: "#b000ff" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 18.75, color: "#1c1f30", accent: "#94a3b8" }
+                ]
+            },
+            exclusive: {
+                name: "Exclusive",
+                cost: 5.00,
+                pointsCost: 500,
+                enabled: true,
+                spinDurationMs: 4500,
+                prizes: [
+                    { label: "1166 Diamantes", type: "reward", isDiamond: true, showInList: true, chance: 1.50, color: "#142838", accent: "#00f0ff" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 17.50, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "572 Diamantes", type: "reward", isDiamond: true, showInList: true, chance: 4.00, color: "#271436", accent: "#ff007f" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 17.50, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "Tarjeta Mensual", type: "reward", isDiamond: false, showInList: true, chance: 2.50, color: "#122e24", accent: "#00ff66" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 17.50, color: "#1c1f30", accent: "#94a3b8" },
+                    { label: "2398 Diamantes", type: "reward", isDiamond: true, showInList: true, chance: 0.50, color: "#2b1624", accent: "#b000ff" },
+                    { label: "Sin premio", type: "none", isDiamond: false, showInList: true, chance: 17.50, color: "#1c1f30", accent: "#94a3b8" }
+                ]
+            }
+        };
+
+        const WHEEL_LABELS = {
+            normal: "Ruleta Normal ($0.10 / 20 PTS)",
+            pro: "Ruleta Pro ($1.00 / 100 PTS)",
+            premium: "Ruleta Premium ($2.50 / 250 PTS)",
+            exclusive: "Ruleta Exclusive ($5.00 / 500 PTS)",
+            all: "Todas las Ruletas (Normal, Pro, Premium, Exclusive)"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let selectedModeKey = "normal";
+        let activeModeData = JSON.parse(JSON.stringify(DEFAULT_RULETA_MODES.normal));
+        let unsubscribeMode = null;
+        let unsubscribeFreeSpins = null;
+
+        function showToast(title, message) {
+            const box = document.getElementById('toast-box');
+            const titleEl = document.getElementById('toast-title');
+            const msgEl = document.getElementById('toast-msg');
+            if (!box || !titleEl || !msgEl) return;
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function sanitizeEmailDocId(email) {
+            return String(email || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '_');
+        }
+
+        function parseEmailList(rawText) {
+            const matches = String(rawText || '')
+                .toLowerCase()
+                .match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) || [];
+            return [...new Set(matches.map((e) => e.trim().toLowerCase()))];
+        }
+
+        // Sincroniza directamente users/{uid}.freeSpins[modeKey] para que ruleta.js lo detecte al instante
+        async function syncUserFreeSpinsByEmail(email, wheelKey, deltaSpins) {
+            const targetModes = wheelKey === 'all'
+                ? ['normal', 'pro', 'premium', 'exclusive']
+                : [wheelKey];
+
+            let updatedUsersCount = 0;
+            const usersSnap = await getDocs(collection(db, 'artifacts', appId, 'users'));
+
+            for (const uDoc of usersSnap.docs) {
+                const uData = uDoc.data() || {};
+                const docEmail = String(uData.email || '').trim().toLowerCase();
+                if (docEmail === email) {
+                    const prevFreeMap = uData.freeSpins || {};
+                    const nextFreeMap = {
+                        normal: Math.max(0, Math.floor(Number(prevFreeMap.normal || 0))),
+                        pro: Math.max(0, Math.floor(Number(prevFreeMap.pro || 0))),
+                        premium: Math.max(0, Math.floor(Number(prevFreeMap.premium || 0))),
+                        exclusive: Math.max(0, Math.floor(Number(prevFreeMap.exclusive || 0)))
+                    };
+
+                    targetModes.forEach((mKey) => {
+                        nextFreeMap[mKey] = Math.max(0, nextFreeMap[mKey] + Number(deltaSpins || 0));
+                    });
+
+                    await setDoc(uDoc.ref, { freeSpins: nextFreeMap }, { merge: true });
+                    updatedUsersCount += 1;
+                }
+            }
+
+            return updatedUsersCount;
+        }
+
+        function listenFreeSpins() {
+            if (unsubscribeFreeSpins) unsubscribeFreeSpins();
+            const freeSpinsCol = collection(db, 'artifacts', appId, 'free_spins');
+            const tbody = document.getElementById('free-spins-tbody');
+            const badge = document.getElementById('free-spins-total-badge');
+
+            unsubscribeFreeSpins = onSnapshot(freeSpinsCol, (snap) => {
+                const items = [];
+                snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                items.sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0));
+
+                if (badge) badge.innerText = `${items.length} ${items.length === 1 ? 'registro' : 'registros'}`;
+                if (!tbody) return;
+
+                if (items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-5 text-center text-gray-500">Aún no hay giros gratis asignados por correo.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items.map((item) => {
+                    const spinsLeft = Math.max(0, Number(item.spinsRemaining || 0));
+                    const wheelText = item.wheelLabel || WHEEL_LABELS[item.wheelKey] || item.wheelKey || 'Ruleta Normal';
+                    return `
+                        <tr class="border-b border-cyber-border hover:bg-cyber-dark/40">
+                            <td class="p-3 font-mono text-cyber-neonCyan font-semibold">${item.email || '-'}</td>
+                            <td class="p-3 font-orbitron font-black text-emerald-400">${spinsLeft}</td>
+                            <td class="p-3 text-gray-200">${wheelText}</td>
+                            <td class="p-3 text-gray-300">${item.reason || 'Sin motivo'}</td>
+                            <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                                <button type="button" onclick="adjustFreeSpinDoc('${item.id}', 1)" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-400 hover:text-black border border-emerald-500/40 text-[11px] font-bold transition-all" title="Sumar 1 giro gratis">+1</button>
+                                <button type="button" onclick="deleteFreeSpinDoc('${item.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-black border border-red-500/40 text-[11px] font-bold transition-all" title="Quitar registro"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            });
+        }
+
+        window.assignFreeSpins = async function(e) {
+            if (e) e.preventDefault();
+            const rawEmails = document.getElementById('free-spin-emails')?.value || '';
+            const count = Math.max(1, parseInt(document.getElementById('free-spin-count')?.value || '1', 10));
+            const wheelKey = document.getElementById('free-spin-wheel')?.value || 'normal';
+            const reason = (document.getElementById('free-spin-reason')?.value || '').trim();
+
+            const emails = parseEmailList(rawEmails);
+            if (emails.length === 0) {
+                showToast("Correo Inválido", "Ingresa al menos un correo electrónico válido.");
+                return;
+            }
+            if (!reason) {
+                showToast("Falta Motivo", "Escribe el motivo del giro gratis.");
+                return;
+            }
+
+            try {
+                const nowIso = new Date().toISOString();
+                let totalSyncedUsers = 0;
+
+                for (const email of emails) {
+                    const docId = `${sanitizeEmailDocId(email)}__${wheelKey}`;
+                    const ref = doc(db, 'artifacts', appId, 'free_spins', docId);
+                    const snap = await getDoc(ref);
+                    const prevRemaining = snap.exists() ? Number(snap.data().spinsRemaining || 0) : 0;
+
+                    await setDoc(ref, {
+                        email,
+                        spinsRemaining: prevRemaining + count,
+                        wheelKey,
+                        wheelLabel: WHEEL_LABELS[wheelKey] || wheelKey,
+                        reason,
+                        createdAt: snap.exists() ? (snap.data().createdAt || nowIso) : nowIso,
+                        updatedAt: nowIso
+                    }, { merge: true });
+
+                    totalSyncedUsers += await syncUserFreeSpinsByEmail(email, wheelKey, count);
+                }
+
+                document.getElementById('free-spin-emails').value = '';
+                document.getElementById('free-spin-reason').value = '';
+                document.getElementById('free-spin-count').value = '1';
+
+                const syncNote = totalSyncedUsers > 0
+                    ? ` (${totalSyncedUsers} cuenta(s) actualizada(s) en vivo)`
+                    : ' (guardado en historial)';
+                showToast("Giros Gratis Asignados", `${count} giro(s) asignado(s) a ${emails.length} correo(s)${syncNote}.`);
+            } catch (err) {
+                console.error("Error asignando giros gratis:", err);
+                showToast("Error", "No se pudieron guardar los giros gratis.");
+            }
+        };
+
+        window.adjustFreeSpinDoc = async function(docId, delta) {
+            try {
+                const ref = doc(db, 'artifacts', appId, 'free_spins', docId);
+                const snap = await getDoc(ref);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                const nextVal = Math.max(0, Number(data.spinsRemaining || 0) + Number(delta || 0));
+
+                await setDoc(ref, { spinsRemaining: nextVal, updatedAt: new Date().toISOString() }, { merge: true });
+                if (data.email && data.wheelKey) {
+                    await syncUserFreeSpinsByEmail(data.email, data.wheelKey, delta);
+                }
+                showToast("Actualizado", `Giros gratis restantes: ${nextVal}`);
+            } catch (err) {
+                console.error("Error ajustando giro gratis:", err);
+            }
+        };
+
+        window.deleteFreeSpinDoc = async function(docId) {
+            if (!confirm("¿Eliminar este registro de giro gratis?")) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'free_spins', docId);
+                const snap = await getDoc(ref);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    const rem = Math.max(0, Number(data.spinsRemaining || 0));
+                    if (data.email && data.wheelKey && rem > 0) {
+                        await syncUserFreeSpinsByEmail(data.email, data.wheelKey, -rem);
+                    }
+                }
+                await deleteDoc(ref);
+                showToast("Eliminado", "Registro de giro gratis eliminado.");
+            } catch (err) {
+                console.error("Error eliminando giro gratis:", err);
+            }
+        };
+
+        function render8SegmentsTable() {
+            const tbody = document.getElementById('admin-wheel-prizes-tbody');
+            const totalChanceStat = document.getElementById('stat-total-chance');
+            if (!tbody) return;
+
+            const prizes = activeModeData.prizes || [];
+            const totalChance = prizes.reduce((sum, p) => sum + (Number(p.chance) || 0), 0);
+            if (totalChanceStat) totalChanceStat.innerText = `${totalChance.toFixed(2)}%`;
+
+            tbody.innerHTML = prizes.map((p, idx) => `
+                <tr class="border-b border-cyber-border hover:bg-cyber-dark/40">
+                    <td class="p-3 font-mono font-bold text-gray-400">#${idx + 1}</td>
+                    <td class="p-3">
+                        <input type="text" id="seg-label-${idx}" value="${String(p.label || '').replace(/"/g, '&quot;')}" class="bg-cyber-dark border border-cyber-border rounded-lg px-2.5 py-1.5 text-white font-bold text-xs w-40">
+                    </td>
+                    <td class="p-3">
+                        <select id="seg-type-${idx}" class="bg-cyber-dark border border-cyber-border rounded-lg px-2 py-1.5 text-white text-xs">
+                            <option value="reward" ${p.type === 'reward' ? 'selected' : ''}>Premio</option>
+                            <option value="none" ${p.type === 'none' ? 'selected' : ''}>Sin premio</option>
+                        </select>
+                    </td>
+                    <td class="p-3 text-center">
+                        <input type="checkbox" id="seg-diamond-${idx}" ${p.isDiamond ? 'checked' : ''} class="w-4 h-4 accent-cyan-400 cursor-pointer">
+                    </td>
+                    <td class="p-3 text-center">
+                        <input type="checkbox" id="seg-show-${idx}" ${p.showInList !== false ? 'checked' : ''} class="w-4 h-4 accent-emerald-400 cursor-pointer">
+                    </td>
+                    <td class="p-3">
+                        <input type="number" id="seg-chance-${idx}" min="0" max="100" step="0.01" value="${Number(p.chance || 0)}" class="bg-cyber-dark border border-cyber-border rounded-lg px-2.5 py-1.5 text-cyber-neonCyan font-mono font-bold text-xs w-24">
+                    </td>
+                    <td class="p-3">
+                        <div class="flex items-center space-x-1.5">
+                            <input type="color" id="seg-color-${idx}" value="${p.color || '#142838'}" title="Fondo gajo" class="w-8 h-7 bg-cyber-dark border border-cyber-border rounded cursor-pointer">
+                            <input type="color" id="seg-accent-${idx}" value="${p.accent || '#00f0ff'}" title="Color acento" class="w-8 h-7 bg-cyber-dark border border-cyber-border rounded cursor-pointer">
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function refreshModeUI() {
+            const upperName = (activeModeData.name || selectedModeKey).toUpperCase();
+            document.getElementById('stat-mode-name').innerText = upperName;
+            document.getElementById('cfg-title-mode').innerText = upperName;
+            document.getElementById('prizes-title-mode').innerText = upperName;
+
+            const statusStat = document.getElementById('stat-wheel-status');
+            if (statusStat) {
+                statusStat.innerText = activeModeData.enabled !== false ? 'ACTIVA' : 'PAUSADA';
+                statusStat.className = activeModeData.enabled !== false
+                    ? 'font-orbitron font-black text-lg text-emerald-400 mt-1'
+                    : 'font-orbitron font-black text-lg text-red-400 mt-1';
+            }
+
+            document.getElementById('stat-saldo-cost').innerText = `$${Number(activeModeData.cost || 0).toFixed(2)}`;
+            document.getElementById('stat-points-cost').innerText = `${Math.floor(Number(activeModeData.pointsCost || 20))} PTS`;
+
+            document.getElementById('cfg-mode-enabled').value = String(activeModeData.enabled !== false);
+            document.getElementById('cfg-mode-cost').value = Number(activeModeData.cost || 0).toFixed(2);
+            document.getElementById('cfg-mode-points-cost').value = Math.floor(Number(activeModeData.pointsCost || 20));
+            document.getElementById('cfg-mode-duration').value = Math.floor(Number(activeModeData.spinDurationMs || 4500));
+
+            render8SegmentsTable();
+        }
+
+        window.selectAdminRuletaMode = function(modeKey) {
+            if (!DEFAULT_RULETA_MODES[modeKey]) return;
+            selectedModeKey = modeKey;
+
+            document.querySelectorAll('.admin-mode-btn').forEach((btn) => {
+                const isSel = btn.dataset.adminMode === modeKey;
+                btn.classList.toggle('border-cyber-neonCyan', isSel);
+                btn.classList.toggle('bg-cyan-500/15', isSel);
+                btn.classList.toggle('text-cyber-neonCyan', isSel);
+                btn.classList.toggle('border-cyber-border', !isSel);
+                btn.classList.toggle('bg-cyber-dark', !isSel);
+                btn.classList.toggle('text-gray-300', !isSel);
+            });
+
+            if (unsubscribeMode) unsubscribeMode();
+            const cfgRef = doc(db, 'artifacts', appId, 'ruleta_config', modeKey);
+
+            unsubscribeMode = onSnapshot(cfgRef, async (snap) => {
+                const base = JSON.parse(JSON.stringify(DEFAULT_RULETA_MODES[modeKey]));
+                if (!snap.exists()) {
+                    activeModeData = base;
+                    await setDoc(cfgRef, { ...base, updatedAt: new Date().toISOString() });
+                    refreshModeUI();
+                    return;
+                }
+
+                const remote = snap.data();
+                activeModeData = {
+                    name: remote.name || base.name,
+                    cost: remote.cost !== undefined ? Number(remote.cost) : base.cost,
+                    pointsCost: remote.pointsCost !== undefined ? Number(remote.pointsCost) : base.pointsCost,
+                    enabled: remote.enabled !== undefined ? Boolean(remote.enabled) : base.enabled,
+                    spinDurationMs: remote.spinDurationMs !== undefined ? Number(remote.spinDurationMs) : base.spinDurationMs,
+                    prizes: Array.isArray(remote.prizes) && remote.prizes.length === 8 ? remote.prizes : base.prizes
+                };
+                refreshModeUI();
+            });
+        };
+
+        window.saveGeneralModeSettings = async function(e) {
+            if (e) e.preventDefault();
+            const enabled = document.getElementById('cfg-mode-enabled')?.value === 'true';
+            const cost = Math.max(0, Number(document.getElementById('cfg-mode-cost')?.value || 0));
+            const pointsCost = Math.max(1, parseInt(document.getElementById('cfg-mode-points-cost')?.value || '20', 10));
+            const spinDurationMs = Math.min(10000, Math.max(1000, parseInt(document.getElementById('cfg-mode-duration')?.value || '4500', 10)));
+
+            try {
+                const cfgRef = doc(db, 'artifacts', appId, 'ruleta_config', selectedModeKey);
+                await setDoc(cfgRef, {
+                    name: activeModeData.name,
+                    enabled,
+                    cost: Number(cost.toFixed(2)),
+                    pointsCost,
+                    spinDurationMs,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                showToast("Guardado", `Parámetros de Ruleta ${activeModeData.name} actualizados.`);
+            } catch (err) {
+                console.error("Error guardando modo:", err);
+                showToast("Error", "No se pudieron guardar los parámetros.");
+            }
+        };
+
+        window.saveAll8Prizes = async function() {
+            const updatedPrizes = [];
+            for (let i = 0; i < 8; i++) {
+                const label = (document.getElementById(`seg-label-${i}`)?.value || '').trim() || `Casilla ${i + 1}`;
+                const type = document.getElementById(`seg-type-${i}`)?.value === 'none' ? 'none' : 'reward';
+                const isDiamond = Boolean(document.getElementById(`seg-diamond-${i}`)?.checked);
+                const showInList = Boolean(document.getElementById(`seg-show-${i}`)?.checked);
+                const chance = Math.max(0, Number(document.getElementById(`seg-chance-${i}`)?.value || 0));
+                const color = document.getElementById(`seg-color-${i}`)?.value || '#142838';
+                const accent = document.getElementById(`seg-accent-${i}`)?.value || '#00f0ff';
+
+                updatedPrizes.push({
+                    label,
+                    type,
+                    isDiamond,
+                    showInList,
+                    chance,
+                    color,
+                    accent
+                });
+            }
+
+            try {
+                const cfgRef = doc(db, 'artifacts', appId, 'ruleta_config', selectedModeKey);
+                await setDoc(cfgRef, {
+                    prizes: updatedPrizes,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+                showToast("Casillas Guardadas", `Se actualizaron las 8 casillas de Ruleta ${activeModeData.name}.`);
+            } catch (err) {
+                console.error("Error guardando casillas:", err);
+                showToast("Error", "No se pudieron guardar las casillas.");
+            }
+        };
+
+        window.resetCurrentModeDefaults = async function() {
+            if (!confirm(`¿Restaurar los valores base de Ruleta ${activeModeData.name}?`)) return;
+            try {
+                const base = JSON.parse(JSON.stringify(DEFAULT_RULETA_MODES[selectedModeKey]));
+                const cfgRef = doc(db, 'artifacts', appId, 'ruleta_config', selectedModeKey);
+                await setDoc(cfgRef, { ...base, updatedAt: new Date().toISOString() });
+                showToast("Restaurado", `Ruleta ${base.name} restablecida a sus valores base.`);
+            } catch (err) {
+                console.error("Error restaurando:", err);
+                showToast("Error", "No se pudo restaurar el modo.");
+            }
+        };
+
+        window.loadRecentSpins = async function() {
+            const tbody = document.getElementById('admin-recent-spins-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400"><i class="fa-solid fa-spinner fa-spin text-cyber-neonCyan mr-2"></i>Cargando giros...</td></tr>`;
+
+            try {
+                const snap = await getDocs(collectionGroup(db, 'wheel_spins'));
+                const list = [];
+                snap.forEach((docSnap) => {
+                    const segs = docSnap.ref.path.split('/');
+                    const uIdx = segs.indexOf('users');
+                    const uid = (uIdx !== -1 && segs[uIdx + 1]) ? segs[uIdx + 1] : 'N/A';
+                    list.push({ id: docSnap.id, uid, ...docSnap.data() });
+                });
+
+                list.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+                const topList = list.slice(0, 30);
+
+                if (topList.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-500">No hay giros registrados todavía.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = topList.map((item) => {
+                    const dt = item.timestamp ? new Date(item.timestamp).toLocaleString() : 'Reciente';
+                    let payTag = `$${Number(item.cost || 0).toFixed(2)}`;
+                    if (item.paymentCurrency === 'free') payTag = 'GIRO GRATIS';
+                    else if (item.paymentCurrency === 'points') payTag = `${Number(item.pointsSpent || 0)} PTS`;
+
+                    return `
+                        <tr class="border-b border-cyber-border hover:bg-cyber-dark/40">
+                            <td class="p-3 font-mono text-[11px] text-gray-300">${dt}</td>
+                            <td class="p-3 font-mono text-[11px] text-cyber-neonCyan">${item.uid.substring(0, 12)}...</td>
+                            <td class="p-3 font-orbitron font-bold text-xs text-purple-300 uppercase">${item.mode || 'normal'}</td>
+                            <td class="p-3 font-bold text-white">${item.prizeLabel || 'Premio'}</td>
+                            <td class="p-3 font-mono text-amber-400">${payTag}</td>
+                            <td class="p-3 font-mono text-emerald-400">${item.playerId || '-'}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Error cargando giros:", err);
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-400">No se pudieron cargar los giros recientes.</td></tr>`;
+            }
+        };
+
+        function unlockAdminUI() {
+            document.getElementById('admin-login-screen')?.classList.add('hidden');
+            document.getElementById('admin-main-content')?.classList.remove('hidden');
+            window.selectAdminRuletaMode('normal');
+            listenFreeSpins();
+            window.loadRecentSpins();
+        }
+
+        window.loginAdminRuleta = async function() {
+            try {
+                const provider = new GoogleAuthProvider();
+                const res = await signInWithPopup(auth, provider);
+                const email = (res.user?.email || '').toLowerCase();
+                if (!ALLOWED_ADMIN_EMAILS.includes(email)) {
+                    await signOut(auth);
+                    showToast("Acceso Denegado", "Este correo no tiene permisos de administrador.");
+                    return;
+                }
+                localStorage.setItem("zenith_admin_logged", "true");
+                unlockAdminUI();
+                showToast("Bienvenido", `Sesión iniciada como ${email}`);
+            } catch (err) {
+                console.error("Error login admin ruleta:", err);
+                showToast("Error", "No se pudo iniciar sesión con Google.");
+            }
+        };
+
+        window.logoutAdminRuleta = async function() {
+            localStorage.removeItem("zenith_admin_logged");
+            await signOut(auth);
+            location.reload();
+        };
+
+        setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+        onAuthStateChanged(auth, (user) => {
+            const email = (user?.email || '').toLowerCase();
+            if (user && ALLOWED_ADMIN_EMAILS.includes(email)) {
+                localStorage.setItem("zenith_admin_logged", "true");
+                unlockAdminUI();
+            } else if (localStorage.getItem("zenith_admin_logged") === "true" && !user) {
+                // Espera restauración de sesión
+            } else {
+                document.getElementById('admin-login-screen')?.classList.remove('hidden');
+                document.getElementById('admin-main-content')?.classList.add('hidden');
+            }
+        });
+    </script>
 </body>
 </html>
