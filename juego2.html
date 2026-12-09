@@ -1465,7 +1465,7 @@
       <div class="status-toast" id="statusToast"></div>
 
       <div class="events-bottom-bar" id="eventsBottomBar">
-        <span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger (-10) • 🎄❄️ Christmas (x5) — Actívalos en admin</span>
+        <span class="events-empty-note" id="eventsEmptyNote">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger (-5) • 🎄❄️ Christmas (x5) — Actívalos en admin</span>
       </div>
     </main>
 
@@ -1497,7 +1497,7 @@
         <div class="chest-rule-note">Al ganar el cofre: aviso a todos + <strong>+50 PTS</strong> de regalo.</div>
 
         <div class="activity-ticker" id="activityTicker">
-          🔴 Conectando cofre en línea...
+          🔴 Conectando cofre en Supabase...
         </div>
       </section>
 
@@ -1532,18 +1532,7 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      updateDoc,
-      onSnapshot,
-      runTransaction
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     const blockedScreen = document.getElementById("blockedScreen");
     const gameLayoutEl = document.getElementById("gameLayout");
     const slotAppEl = document.getElementById("slotApp");
@@ -1559,24 +1548,14 @@
       gameLayoutEl.style.display = "none";
       blockedScreen.classList.add("active");
     } else {
-      const firebaseConfig = {
-        apiKey: "AIzaSyCUiQaampVsnUryYS9BamEQ761vFJPDyp4",
-        authDomain: "poor-point.firebaseapp.com",
-        projectId: "poor-point",
-        storageBucket: "poor-point.firebasestorage.app",
-        messagingSenderId: "159292993963",
-        appId: "1:159292993963:web:7566a4ac37a15ee94122ee",
-        measurementId: "G-HCDKSLNR33"
-      };
+      const SUPABASE_URL = "https://umjebvmtrywsjjfhejnf.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_xVHWQq8RcN1gSxQOf2PtZg_YR09T7GR";
+      const SUPABASE_TABLE = "juego2_chest";
+      const SUPABASE_ROW_ID = "main";
 
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-
-      const LUCKY_ACCOUNT_EMAIL = "delrosarioandy63@gmail.com";
       const LOCAL_POINTS_KEY = "hub_minijuegos_local_points_v2";
       const LOCAL_NET_DELTA_KEY = "hub_minijuegos_player_net_delta_v1";
-      const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v3";
+      const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v4";
       const CHEST_STORAGE_KEY = "hub_minijuegos_chest_pool_v1";
       const LAST_CELEBRATION_KEY = "hub_minijuegos_last_chest_event_v1";
       const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
@@ -1587,7 +1566,7 @@
       const DEFAULT_CHEST_POOL = 35;
       const MAX_CHEST_POOL = 1000000;
       const CHEST_ANNOUNCEMENT_GIFT_PTS = 50;
-      const DANGER_BOMB_PENALTY = 10;
+      const MIN_BOMB_PENALTY = 5;
       const CHRISTMAS_SNOWBALL_MULT = 5;
       const BASE_PAYTABLE_BET = 5;
       const BOT_VOTE_DELAY_MS = 5000;
@@ -1595,7 +1574,95 @@
       const COLS = 5;
       const ROWS = 3;
 
-      const liveChestDocRef = doc(db, "artifacts", "poor-point", "public", "juego2_chest");
+      function normalizeBombPenalty(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num) || num < MIN_BOMB_PENALTY) {
+          return MIN_BOMB_PENALTY;
+        }
+        return Math.floor(num);
+      }
+
+      let dangerBombPenalty = MIN_BOMB_PENALTY;
+
+      function getSupabaseHeaders(preferRepresentation = false) {
+        const h = {
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json"
+        };
+        if (preferRepresentation) {
+          h["Prefer"] = "return=representation,resolution=merge-duplicates";
+        }
+        return h;
+      }
+
+      function normalizeCloudRow(row) {
+        if (!row || typeof row !== "object") return null;
+        return {
+          pool: Number(row.pool),
+          lastActor: row.last_actor ?? "",
+          lastAdd: Number(row.last_add) || 0,
+          lastWinnerName: row.last_winner_name ?? "",
+          lastWinAmount: Number(row.last_win_amount) || 0,
+          giftPts: Number(row.gift_pts) || CHEST_ANNOUNCEMENT_GIFT_PTS,
+          eventId: row.event_id ?? "",
+          adminForceLuck: Boolean(row.admin_force_luck),
+          adminNotice: row.admin_notice ?? null,
+          poll: row.poll ?? null,
+          events: row.events && typeof row.events === "object" ? row.events : {},
+          adminCycleResetAt: Number(row.admin_cycle_reset_at) || 0,
+          adminDrawnMultiplier: Number(row.admin_drawn_multiplier) || 0,
+          updatedAt: Number(row.updated_at) || 0
+        };
+      }
+
+      async function fetchCloudRow() {
+        const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=*`;
+        const res = await fetch(url, {
+          method: "GET",
+          headers: getSupabaseHeaders(false),
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`Supabase GET ${res.status}`);
+        const rows = await res.json();
+        return Array.isArray(rows) && rows.length > 0 ? normalizeCloudRow(rows[0]) : null;
+      }
+
+      async function upsertCloudPartial(partialObj) {
+        const payload = {
+          id: SUPABASE_ROW_ID,
+          updated_at: Date.now()
+        };
+        if ("pool" in partialObj) {
+          payload.pool = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(partialObj.pool) || 0)));
+        }
+        if ("lastActor" in partialObj) payload.last_actor = partialObj.lastActor;
+        if ("lastAdd" in partialObj) payload.last_add = Number(partialObj.lastAdd) || 0;
+        if ("lastWinnerName" in partialObj) payload.last_winner_name = partialObj.lastWinnerName;
+        if ("lastWinAmount" in partialObj) payload.last_win_amount = Number(partialObj.lastWinAmount) || 0;
+        if ("giftPts" in partialObj) payload.gift_pts = Number(partialObj.giftPts) || CHEST_ANNOUNCEMENT_GIFT_PTS;
+        if ("eventId" in partialObj) payload.event_id = partialObj.eventId;
+        if ("adminForceLuck" in partialObj) payload.admin_force_luck = Boolean(partialObj.adminForceLuck);
+        if ("adminNotice" in partialObj) payload.admin_notice = partialObj.adminNotice;
+        if ("poll" in partialObj) payload.poll = partialObj.poll;
+        if ("events" in partialObj) payload.events = partialObj.events;
+        if ("adminCycleResetAt" in partialObj) {
+          payload.admin_cycle_reset_at = Number(partialObj.adminCycleResetAt) || null;
+        }
+        if ("adminDrawnMultiplier" in partialObj) {
+          payload.admin_drawn_multiplier = Number(partialObj.adminDrawnMultiplier) || null;
+        }
+
+        const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: getSupabaseHeaders(true),
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`Supabase UPSERT ${res.status}`);
+        const rows = await res.json();
+        return Array.isArray(rows) && rows.length > 0 ? normalizeCloudRow(rows[0]) : null;
+      }
 
       function readParentPoints() {
         try {
@@ -1858,21 +1925,14 @@
       const hasLocalInitial = localInitialRaw !== null && Number.isFinite(Number(localInitialRaw));
       const localInitialPts = hasLocalInitial ? Math.max(0, Math.floor(Number(localInitialRaw))) : null;
 
-      let userMode = "loading";
-      let googleUid = "";
-      let userEmail = "";
-      let isLuckyAccount = false;
+      let userName = "Jugador";
       let tempLuckyBoost = false;
       let points =
         initialParentPts !== null && initialParentPts > 0
           ? initialParentPts
           : localInitialPts !== null
           ? localInitialPts
-          : initialParentPts !== null
-          ? initialParentPts
           : DEFAULT_TEST_POINTS;
-      let lastSyncedFirestorePoints = null;
-      let lastFirestoreSyncAt = 0;
       let selectedBetOption = "5";
       let playerNetDelta = loadSavedNetDelta();
       let chestPool = DEFAULT_CHEST_POOL;
@@ -1937,7 +1997,7 @@
       }
 
       function isLuckActive() {
-        return Boolean(isLuckyAccount || tempLuckyBoost || isLuckEventActive());
+        return Boolean(tempLuckyBoost || isLuckEventActive());
       }
 
       function pickRandom1To100() {
@@ -2004,17 +2064,26 @@
         return Math.min(Math.floor(points), Math.max(1, fixed));
       }
 
+      function pickBotMood() {
+        const r = Math.random();
+        if (r < 0.34) return "hot";     // racha ganadora
+        if (r < 0.68) return "cold";    // racha perdedora
+        return "mixed";                 // alterna ganar y perder
+      }
+
       function createFreshBots(count = 6) {
         const used = new Set();
         return Array.from({ length: count }, (_, idx) => {
           const name = generateRandomBotName(used);
           const startPts = 180 + Math.floor(Math.random() * 620);
-          const delta = Math.floor(Math.random() * 40) - 20;
+          const delta = Math.floor(Math.random() * 50) - 25;
           return {
             id: `player_${idx}`,
             name,
             points: Math.max(60, startPts + delta),
-            lastDelta: delta
+            lastDelta: delta,
+            mood: pickBotMood(),
+            streakLeft: 2 + Math.floor(Math.random() * 4)
           };
         });
       }
@@ -2028,7 +2097,13 @@
             return fresh;
           }
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((b) => ({
+              ...b,
+              mood: b.mood || pickBotMood(),
+              streakLeft: Number(b.streakLeft) > 0 ? Number(b.streakLeft) : 2 + Math.floor(Math.random() * 4)
+            }));
+          }
         } catch {
           // ignorar error de lectura local
         }
@@ -2157,12 +2232,11 @@
         const nextVotes = activePoll.options.map((_, i) => Number(activePoll.votes?.[i]) || 0);
         nextVotes[safeIdx] += 1;
 
-        const playerName = userEmail ? userEmail.split("@")[0] : "Tú";
         activePoll = {
           ...activePoll,
           votes: nextVotes,
           botsVotedCount: botsVotedSoFar,
-          lastVoterText: `🔒 ${playerName} emitió su voto único por "${activePoll.options[safeIdx]}"`
+          lastVoterText: `🔒 ${userName} emitió su voto único por "${activePoll.options[safeIdx]}"`
         };
 
         try {
@@ -2174,10 +2248,7 @@
         renderPollUi();
 
         try {
-          await updateDoc(liveChestDocRef, {
-            poll: activePoll,
-            updatedAt: Date.now()
-          });
+          await upsertCloudPartial({ poll: activePoll });
         } catch {
           // respaldo local activo
         }
@@ -2220,10 +2291,7 @@
         renderPollUi();
 
         try {
-          await updateDoc(liveChestDocRef, {
-            poll: activePoll,
-            updatedAt: Date.now()
-          });
+          await upsertCloudPartial({ poll: activePoll });
         } catch {
           // respaldo local activo
         }
@@ -2410,7 +2478,7 @@
         }
         if (isDangerEventActive(now)) {
           const rem = formatShortDuration(eventState.dangerUntil - now);
-          pills.push(`<span class="event-pill ev-danger">💣 Danger (-10) • ${rem}</span>`);
+          pills.push(`<span class="event-pill ev-danger">💣 Danger (-${dangerBombPenalty.toLocaleString("es-ES")}) • ${rem}</span>`);
         }
         if (isChristmasEventActive(now)) {
           const rem = formatShortDuration(eventState.christmasUntil - now);
@@ -2418,7 +2486,7 @@
         }
 
         if (pills.length === 0) {
-          eventsBottomBarEl.innerHTML = `<span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger (-10) • 🎄❄️ Christmas (x5) — Actívalos en admin</span>`;
+          eventsBottomBarEl.innerHTML = `<span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger (-${dangerBombPenalty.toLocaleString("es-ES")}) • 🎄❄️ Christmas (x5) — Actívalos en admin</span>`;
         } else {
           eventsBottomBarEl.innerHTML = pills.join("");
         }
@@ -2489,107 +2557,392 @@
         syncMetersUi();
       }
 
-      async function syncPointsToFirestoreIfNeeded(force = false) {
-        if (userMode !== "google" || !googleUid) return;
-        const clamped = Math.max(0, Math.floor(points));
-        const now = Date.now();
-        if (!force) {
-          if (lastSyncedFirestorePoints === clamped) return;
-          if (now - lastFirestoreSyncAt < 1500) return;
-        }
-        lastFirestoreSyncAt = now;
-        try {
-          const userDocRef = doc(db, "artifacts", "poor-point", "users", googleUid);
-          await updateDoc(userDocRef, { points: clamped });
-          lastSyncedFirestorePoints = clamped;
-        } catch {
-          // los puntos ya están seguros en el almacenamiento local del teléfono
-        }
-      }
-
       function grantAnnouncementGiftToPlayer(winnerName) {
         savePointsLocally(points + CHEST_ANNOUNCEMENT_GIFT_PTS);
         playerNetDelta += CHEST_ANNOUNCEMENT_GIFT_PTS;
         saveNetDelta(playerNetDelta);
         statusToastEl.textContent = `🎁 ¡Felicidades a ${winnerName}! Recibiste +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS por el anuncio.`;
-        syncPointsToFirestoreIfNeeded(true);
       }
 
       async function addPointsToChestOnline(spentPts, actorName = "Jugador") {
         const add = Math.max(0, Math.floor(spentPts));
         if (add <= 0) return;
 
-        setChestPoolUi(chestPool + add);
+        const targetPool = Math.min(MAX_CHEST_POOL, chestPool + add);
+        setChestPoolUi(targetPool);
 
         try {
-          const updatedPool = await runTransaction(db, async (tx) => {
-            const snap = await tx.get(liveChestDocRef);
-            const currentOnline =
-              snap.exists() && typeof snap.data()?.pool === "number" && Number.isFinite(snap.data().pool)
-                ? Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(snap.data().pool)))
-                : chestPool;
-
-            const nextVal = Math.min(MAX_CHEST_POOL, currentOnline + add);
-            tx.set(
-              liveChestDocRef,
-              {
-                pool: nextVal,
-                lastActor: actorName,
-                lastAdd: add,
-                updatedAt: Date.now()
-              },
-              { merge: true }
-            );
-            return nextVal;
+          const updated = await upsertCloudPartial({
+            pool: targetPool,
+            lastActor: actorName,
+            lastAdd: add
           });
-
           chestOnlineReady = true;
-          setChestPoolUi(updatedPool);
-        } catch (err) {
+          if (updated && typeof updated.pool === "number" && Number.isFinite(updated.pool)) {
+            setChestPoolUi(updated.pool);
+          }
+        } catch {
           chestOnlineReady = false;
-          const code = String(err?.code || "");
-          activityTickerEl.textContent = code.includes("permission")
-            ? `⚠️ Cofre sin permiso en nube (${formatPts(chestPool)}) — revisa reglas Firestore`
-            : `🟡 Guardado local (${formatPts(chestPool)}) — reconectando en línea...`;
+          activityTickerEl.textContent = `🟡 Guardado local (${formatPts(chestPool)}) — reconectando con Supabase...`;
         }
       }
 
       async function claimChestPoolOnline(winnerName) {
+        const currentPrize = Math.max(5, chestPool);
+        const eventId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
+        setChestPoolUi(5);
+
         try {
-          const claimedPrize = await runTransaction(db, async (tx) => {
-            const snap = await tx.get(liveChestDocRef);
-            const currentOnline =
-              snap.exists() && typeof snap.data()?.pool === "number" && Number.isFinite(snap.data().pool)
-                ? Math.min(MAX_CHEST_POOL, Math.max(5, Math.floor(snap.data().pool)))
-                : Math.max(5, chestPool);
-
-            const eventId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-            localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
-
-            tx.set(
-              liveChestDocRef,
-              {
-                pool: 5,
-                lastWinnerName: winnerName,
-                lastWinAmount: currentOnline,
-                giftPts: CHEST_ANNOUNCEMENT_GIFT_PTS,
-                eventId,
-                updatedAt: Date.now()
-              },
-              { merge: true }
-            );
-
-            return currentOnline;
+          await upsertCloudPartial({
+            pool: 5,
+            lastWinnerName: winnerName,
+            lastWinAmount: currentPrize,
+            giftPts: CHEST_ANNOUNCEMENT_GIFT_PTS,
+            eventId
           });
-
           chestOnlineReady = true;
-          setChestPoolUi(5);
-          return claimedPrize;
         } catch {
-          const fallbackPrize = Math.max(5, chestPool);
-          setChestPoolUi(5);
-          return fallbackPrize;
+          chestOnlineReady = false;
         }
+        return currentPrize;
+      }
+
+      function applyCloudSnapshot(data) {
+        if (!data) return;
+        chestOnlineReady = true;
+
+        if (typeof data.pool === "number" && Number.isFinite(data.pool)) {
+          setChestPoolUi(data.pool);
+        }
+
+        tempLuckyBoost = Boolean(data.adminForceLuck);
+
+        const notice = data.adminNotice;
+        if (notice && typeof notice === "object" && notice.text) {
+          const noticeId = String(notice.id || notice.createdAt || "");
+          const ageMs = Date.now() - Number(notice.createdAt || 0);
+          if (ageMs >= 0 && ageMs < 10000) {
+            showAdminAnnouncementFor10Seconds(notice.text, noticeId);
+          }
+        }
+
+        if (data.poll && typeof data.poll === "object") {
+          const pId = String(data.poll.id || "");
+          if (pId && pId !== lastPollIdTracked) {
+            lastPollIdTracked = pId;
+            userVotedOptionIdx = null;
+            botsVotedSoFar = Number(data.poll.botsVotedCount) || 0;
+            usedPollBotNames.clear();
+          }
+          activePoll = data.poll;
+          try {
+            localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(activePoll));
+          } catch {
+            // ignorar
+          }
+          renderPollUi();
+        } else if (data.poll === null) {
+          activePoll = null;
+          renderPollUi();
+        }
+
+        const ev = data.events || {};
+        dangerBombPenalty = normalizeBombPenalty(ev.dangerPenalty);
+        eventState = {
+          luckUntil: Number(ev.luckUntil) || 0,
+          luckMult: Math.min(100, Math.max(1, Number(ev.luckMult) || 1)),
+          crazyUntil: Number(ev.crazyUntil) || 0,
+          dangerUntil: Number(ev.dangerUntil) || 0,
+          christmasUntil: Number(ev.christmasUntil) || 0
+        };
+        renderStaticGridWithEffects();
+        renderBottomEventsBar();
+        syncMetersUi();
+
+        if (typeof data.adminCycleResetAt === "number" && Number.isFinite(data.adminCycleResetAt)) {
+          if (data.adminCycleResetAt > cycleStartMs) {
+            const adminChosen =
+              typeof data.adminDrawnMultiplier === "number" &&
+              data.adminDrawnMultiplier >= 1 &&
+              data.adminDrawnMultiplier <= 100
+                ? Math.floor(data.adminDrawnMultiplier)
+                : null;
+            runRandomDrawAnimation(adminChosen, data.adminCycleResetAt);
+          }
+        }
+
+        const eventId = String(data.eventId || "");
+        const seenEvent = localStorage.getItem(LAST_CELEBRATION_KEY) || "";
+        if (eventId && eventId !== seenEvent) {
+          localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
+          const winner = String(data.lastWinnerName || "Jugador");
+          const prize = Math.max(0, Math.floor(Number(data.lastWinAmount) || 0));
+          const gift = Math.max(0, Math.floor(Number(data.giftPts) || CHEST_ANNOUNCEMENT_GIFT_PTS));
+
+          activityTickerEl.textContent = `🎉 ¡${winner} ganó el COFRE (+${prize.toLocaleString("es-ES")} PTS)! +${gift} PTS a todos`;
+          triggerPartyAnimation(
+            prize,
+            `¡Felicidades a ${winner}!`,
+            "¡COFRE GANADO!",
+            `🎁 ¡Anuncio de premio: +${gift} PTS para todos!`
+          );
+          grantAnnouncementGiftToPlayer(winner);
+        } else {
+          activityTickerEl.textContent = `🟢 Cofre en Supabase: ${formatPts(chestPool)} • +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS al ganar`;
+        }
+      }
+
+      async function pollSupabaseState() {
+        try {
+          const row = await fetchCloudRow();
+          if (row) {
+            applyCloudSnapshot(row);
+          } else {
+            await upsertCloudPartial({ pool: chestPool, giftPts: CHEST_ANNOUNCEMENT_GIFT_PTS });
+            chestOnlineReady = true;
+            activityTickerEl.textContent = `🟢 Cofre en Supabase listo (${formatPts(chestPool)})`;
+          }
+        } catch {
+          chestOnlineReady = false;
+          activityTickerEl.textContent = `🟡 Cofre en modo respaldo (${formatPts(chestPool)})`;
+        }
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === LOCAL_POLL_KEY && e.newValue) {
+          try {
+            const parsed = JSON.parse(e.newValue);
+            const pId = String(parsed?.id || "");
+            if (pId && pId !== lastPollIdTracked) {
+              lastPollIdTracked = pId;
+              userVotedOptionIdx = null;
+              botsVotedSoFar = Number(parsed?.botsVotedCount) || 0;
+              usedPollBotNames.clear();
+            }
+            activePoll = parsed;
+            renderPollUi();
+          } catch {
+            // ignorar
+          }
+        }
+      });
+
+      function renderLeaderboard() {
+        const entries = [
+          {
+            name: userName,
+            isPlayer: true,
+            points,
+            lastDelta: playerNetDelta
+          },
+          ...simulatedPlayers.map((p) => ({
+            name: p.name,
+            isPlayer: false,
+            points: p.points,
+            lastDelta: p.lastDelta
+          }))
+        ].sort((a, b) => b.points - a.points);
+
+        leaderboardListEl.innerHTML = entries
+          .map((item, index) => {
+            const deltaStr =
+              item.lastDelta > 0
+                ? `<span class="delta-pos">+${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
+                : item.lastDelta < 0
+                ? `<span class="delta-neg">${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
+                : `<span style="color:#cbd5e1;font-size:0.7rem;">0 PTS</span>`;
+
+            return `
+              <div class="leader-row ${item.isPlayer ? "is-player" : ""}">
+                <div class="leader-name-wrap">
+                  <span class="leader-name">#${index + 1} 👤 ${item.name}</span>
+                  <span class="leader-tag">${item.isPlayer ? "Tú" : "Bot local"}</span>
+                </div>
+                <div class="leader-stats">
+                  <div>${item.points.toLocaleString("es-ES")} PTS</div>
+                  <div>${deltaStr}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function hasFiveChestLineOnGrid(grid) {
+        for (const rowsPattern of PAYLINES) {
+          const lineSyms = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
+          if (lineSyms.every((sym) => sym.isChest)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function buildFiveChestGrid() {
+        const chestSym = SYMBOLS.find((s) => s.isChest);
+        const grid = Array.from({ length: COLS }, () => [
+          randomWeightedSymbol(),
+          randomWeightedSymbol(),
+          randomWeightedSymbol()
+        ]);
+        PAYLINES[0].forEach((rowIdx, colIdx) => {
+          grid[colIdx][rowIdx] = chestSym;
+        });
+        return grid;
+      }
+
+      function pickBotBetAmount(botPts) {
+        const r = Math.random();
+        let desired = 25;
+        if (r < 0.35) desired = 15;
+        else if (r < 0.72) desired = 30;
+        else if (r < 0.92) desired = 40;
+        else desired = [10, 50, 60][Math.floor(Math.random() * 3)];
+        return Math.min(botPts, desired);
+      }
+
+      function decideBotTurnOutcome(bot) {
+        // Un bot humano gana y pierde por rachas cortas, con sorpresas ocasionales
+        if (!bot.mood || (bot.streakLeft || 0) <= 0) {
+          bot.mood = pickBotMood();
+          bot.streakLeft = 2 + Math.floor(Math.random() * 4);
+        }
+        bot.streakLeft -= 1;
+
+        const r = Math.random();
+        if (bot.mood === "hot") {
+          if (r < 0.68) return "win";
+          if (r < 0.84) return "push";
+          return "loss";
+        }
+        if (bot.mood === "cold") {
+          if (r < 0.26) return "win"; // incluso en mala racha pega un giro bueno
+          if (r < 0.42) return "push";
+          return "loss";
+        }
+        // "mixed": equilibrio natural entre ganar y perder
+        if (r < 0.46) return "win";
+        if (r < 0.62) return "push";
+        return "loss";
+      }
+
+      async function runSimulatedPlayerTurn() {
+        if (!simulatedPlayers.length) return;
+        const player = simulatedPlayers[Math.floor(Math.random() * simulatedPlayers.length)];
+
+        if (player.points < 25 || Math.random() < 0.1) {
+          const used = new Set(simulatedPlayers.map((b) => b.name));
+          player.name = generateRandomBotName(used);
+          player.points = 200 + Math.floor(Math.random() * 550);
+          player.lastDelta = 0;
+          player.mood = pickBotMood();
+          player.streakLeft = 2 + Math.floor(Math.random() * 4);
+        }
+
+        const cost = pickBotBetAmount(player.points);
+        if (cost <= 0) return;
+
+        player.points = Math.max(0, player.points - cost);
+        await addPointsToChestOnline(cost, player.name);
+
+        const outcome = decideBotTurnOutcome(player);
+        if (outcome === "win") {
+          const bigHit = Math.random() < 0.14;
+          const multFactor = bigHit ? 2.2 + Math.random() * 1.8 : 1.15 + Math.random() * 0.95;
+          const gain = Math.max(cost + 5, Math.round(cost * multFactor));
+          player.points += gain;
+          player.lastDelta = gain - cost;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
+          }
+        } else if (outcome === "push") {
+          const gain = Math.max(1, Math.round(cost * (0.7 + Math.random() * 0.29)));
+          player.points += gain;
+          player.lastDelta = gain - cost;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} recuperó +${gain} PTS en su giro de ${cost} PTS`;
+          }
+        } else {
+          player.lastDelta = -cost;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} giró (-${cost} PTS al cofre en Supabase)`;
+          }
+        }
+
+        saveLocalBots();
+        renderLeaderboard();
+      }
+
+      function getSymbolWeight(sym) {
+        return isLuckActive() && typeof sym.luckyWeight === "number" ? sym.luckyWeight : sym.weight;
+      }
+
+      function randomWeightedSymbol() {
+        const total = SYMBOLS.reduce((acc, s) => acc + getSymbolWeight(s), 0);
+        let roll = Math.random() * total;
+        for (const sym of SYMBOLS) {
+          roll -= getSymbolWeight(sym);
+          if (roll <= 0) return sym;
+        }
+        return SYMBOLS[SYMBOLS.length - 1];
+      }
+
+      function getCurrentMultiplier() {
+        const now = Date.now();
+        if (isLuckEventActive(now)) {
+          return Math.max(drawnLuckMultiplier, eventState.luckMult || 1);
+        }
+        return drawnLuckMultiplier;
+      }
+
+      function syncLadderUi() {
+        const activeMult = getCurrentMultiplier();
+        activeLuckMultiplierBadgeEl.textContent = `🍀 SUERTE SORTEADA: x${activeMult}`;
+        syncAll100StripHighlight(activeMult);
+        bannerCalloutEl.textContent = `Suerte actual: x${activeMult} (1 al 100) • +50 PTS a todos al ganar cofre`;
+      }
+
+      function syncMetersUi() {
+        const spinCost = getCurrentSpinCost();
+        const luckyNow = isLuckActive();
+        betSelectEl.value = selectedBetOption;
+        betSelectEl.disabled = isSpinning || winChoiceOpen || points <= 0;
+        costValEl.textContent = `${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"}`;
+        winValEl.textContent = `${lastWinPoints.toLocaleString("es-ES")} PTS`;
+        pointsValEl.textContent = `${points.toLocaleString("es-ES")} PTS`;
+        luckBadgeEl.classList.toggle("active", luckyNow);
+        spinBtn.disabled = isSpinning || winChoiceOpen || points <= 0 || spinCost <= 0;
+        if (points <= 0 && !isSpinning) {
+          statusToastEl.textContent = "Saldo en 0 PTS (apostaste MÁX). Agrega puntos en minijuego para seguir.";
+        }
+        syncLadderUi();
+        renderBottomEventsBar();
+        renderLeaderboard();
+
+        try {
+          const p = window.parent;
+          if (p && p !== window) {
+            if (typeof p.points === "number") p.points = points;
+            const parentPill = p.document?.getElementById("playPointsPill");
+            if (parentPill) parentPill.textContent = `Points: ${points}`;
+            p.postMessage({ type: "JUEGO2_POINTS_UPDATE", points }, "*");
+          }
+        } catch {
+          // ignorar si no es accesible
+        }
+      }
+
+      function updateCycleCountdownTick() {
+        const now = Date.now();
+        const elapsed = now - cycleStartMs;
+        if (elapsed >= CYCLE_DURATION_MS && !isDrawingRandomMultiplier) {
+          runRandomDrawAnimation(null, now);
+        }
+        const remaining = Math.max(0, CYCLE_DURATION_MS - (Date.now() - cycleStartMs));
+        cycleTimerBadgeEl.textContent = `Sorteo en: ${formatCycleCountdown(remaining)}`;
+        renderBottomEventsBar();
+        renderPollUi();
       }
 
       function buildAll100Ui() {
@@ -2696,7 +3049,7 @@
               const eff = cellEffects[c]?.[r];
               let badge = "";
               if (eff === "bomb") {
-                badge = `<span class="cell-overlay-tag bomb-tag">💣 -10</span>`;
+                badge = `<span class="cell-overlay-tag bomb-tag">💣 -${dangerBombPenalty.toLocaleString("es-ES")}</span>`;
               } else if (eff === "snowball") {
                 badge = `<span class="cell-overlay-tag snowball-tag">❄️ x5</span>`;
               } else if (eff === "crazy") {
@@ -2749,8 +3102,9 @@
         return { nextEffects, mutatedCrazy };
       }
 
-      async function triggerBombPenalty(bombCount) {
-        const loss = Math.min(points, bombCount * DANGER_BOMB_PENALTY);
+      function triggerBombPenalty(bombCount) {
+        const unitPenalty = normalizeBombPenalty(dangerBombPenalty);
+        const loss = Math.min(points, bombCount * unitPenalty);
         if (loss <= 0) return 0;
         sfxBombExplosion();
         slotAppEl.classList.add("danger-shake");
@@ -2758,315 +3112,7 @@
         savePointsLocally(points - loss);
         playerNetDelta -= loss;
         saveNetDelta(playerNetDelta);
-        await syncPointsToFirestoreIfNeeded(true);
         return loss;
-      }
-
-      onSnapshot(
-        liveChestDocRef,
-        (snap) => {
-          chestOnlineReady = true;
-          if (!snap.exists()) {
-            activityTickerEl.textContent = `🟢 Cofre en línea listo (${formatPts(chestPool)})`;
-            return;
-          }
-          const data = snap.data() || {};
-          if (typeof data.pool === "number" && Number.isFinite(data.pool)) {
-            setChestPoolUi(data.pool);
-          }
-
-          if (data.adminForceLuck === true) {
-            tempLuckyBoost = true;
-            syncMetersUi();
-          } else if (data.adminForceLuck === false) {
-            tempLuckyBoost = false;
-            syncMetersUi();
-          }
-
-          const notice = data.adminNotice;
-          if (notice && typeof notice === "object" && notice.text) {
-            const noticeId = String(notice.id || notice.createdAt || "");
-            const ageMs = Date.now() - Number(notice.createdAt || 0);
-            if (ageMs >= 0 && ageMs < 10000) {
-              showAdminAnnouncementFor10Seconds(notice.text, noticeId);
-            }
-          }
-
-          if (data.poll && typeof data.poll === "object") {
-            const pId = String(data.poll.id || "");
-            if (pId && pId !== lastPollIdTracked) {
-              lastPollIdTracked = pId;
-              userVotedOptionIdx = null;
-              botsVotedSoFar = Number(data.poll.botsVotedCount) || 0;
-              usedPollBotNames.clear();
-            }
-            activePoll = data.poll;
-            try {
-              localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(activePoll));
-            } catch {
-              // ignorar
-            }
-            renderPollUi();
-          }
-
-          const ev = data.events || {};
-          eventState = {
-            luckUntil: Number(ev.luckUntil) || 0,
-            luckMult: Math.min(100, Math.max(1, Number(ev.luckMult) || 1)),
-            crazyUntil: Number(ev.crazyUntil) || 0,
-            dangerUntil: Number(ev.dangerUntil) || 0,
-            christmasUntil: Number(ev.christmasUntil) || 0
-          };
-          renderBottomEventsBar();
-
-          if (typeof data.adminCycleResetAt === "number" && Number.isFinite(data.adminCycleResetAt)) {
-            if (data.adminCycleResetAt > cycleStartMs) {
-              const adminChosen =
-                typeof data.adminDrawnMultiplier === "number" &&
-                data.adminDrawnMultiplier >= 1 &&
-                data.adminDrawnMultiplier <= 100
-                  ? Math.floor(data.adminDrawnMultiplier)
-                  : null;
-              runRandomDrawAnimation(adminChosen, data.adminCycleResetAt);
-            }
-          }
-
-          const eventId = String(data.eventId || "");
-          const seenEvent = localStorage.getItem(LAST_CELEBRATION_KEY) || "";
-          if (eventId && eventId !== seenEvent) {
-            localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
-            const winner = String(data.lastWinnerName || "Jugador");
-            const prize = Math.max(0, Math.floor(Number(data.lastWinAmount) || 0));
-            const gift = Math.max(0, Math.floor(Number(data.giftPts) || CHEST_ANNOUNCEMENT_GIFT_PTS));
-
-            activityTickerEl.textContent = `🎉 ¡${winner} ganó el COFRE (+${prize.toLocaleString("es-ES")} PTS)! +${gift} PTS a todos`;
-            triggerPartyAnimation(
-              prize,
-              `¡Felicidades a ${winner}!`,
-              "¡COFRE GANADO!",
-              `🎁 ¡Anuncio de premio: +${gift} PTS para todos!`
-            );
-            grantAnnouncementGiftToPlayer(winner);
-          } else {
-            activityTickerEl.textContent = `🟢 Cofre guardado en línea: ${formatPts(chestPool)} • +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS al ganar`;
-          }
-        },
-        (err) => {
-          chestOnlineReady = false;
-          const code = String(err?.code || "");
-          activityTickerEl.textContent = code.includes("permission")
-            ? `⚠️ Cofre en línea bloqueado por reglas Firestore (${formatPts(chestPool)})`
-            : `🟡 Cofre en modo respaldo (${formatPts(chestPool)})`;
-        }
-      );
-
-      window.addEventListener("storage", (e) => {
-        if (e.key === LOCAL_POLL_KEY && e.newValue) {
-          try {
-            const parsed = JSON.parse(e.newValue);
-            const pId = String(parsed?.id || "");
-            if (pId && pId !== lastPollIdTracked) {
-              lastPollIdTracked = pId;
-              userVotedOptionIdx = null;
-              botsVotedSoFar = Number(parsed?.botsVotedCount) || 0;
-              usedPollBotNames.clear();
-            }
-            activePoll = parsed;
-            renderPollUi();
-          } catch {
-            // ignorar
-          }
-        }
-      });
-
-      function renderLeaderboard() {
-        const playerName = userEmail ? userEmail.split("@")[0] : "Tú (Local)";
-        const entries = [
-          {
-            name: playerName,
-            isPlayer: true,
-            points,
-            lastDelta: playerNetDelta
-          },
-          ...simulatedPlayers.map((p) => ({
-            name: p.name,
-            isPlayer: false,
-            points: p.points,
-            lastDelta: p.lastDelta
-          }))
-        ].sort((a, b) => b.points - a.points);
-
-        leaderboardListEl.innerHTML = entries
-          .map((item, index) => {
-            const deltaStr =
-              item.lastDelta > 0
-                ? `<span class="delta-pos">+${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
-                : item.lastDelta < 0
-                ? `<span class="delta-neg">${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
-                : `<span style="color:#cbd5e1;font-size:0.7rem;">0 PTS</span>`;
-
-            return `
-              <div class="leader-row ${item.isPlayer ? "is-player" : ""}">
-                <div class="leader-name-wrap">
-                  <span class="leader-name">#${index + 1} 👤 ${item.name}</span>
-                  <span class="leader-tag">${item.isPlayer ? "Tú" : "Bot local"}</span>
-                </div>
-                <div class="leader-stats">
-                  <div>${item.points.toLocaleString("es-ES")} PTS</div>
-                  <div>${deltaStr}</div>
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
-      function hasFiveChestLineOnGrid(grid) {
-        for (const rowsPattern of PAYLINES) {
-          const lineSyms = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
-          if (lineSyms.every((sym) => sym.isChest)) {
-            return true;
-          }
-        }
-        return false;
-      }
-
-      function buildFiveChestGrid() {
-        const chestSym = SYMBOLS.find((s) => s.isChest);
-        const grid = Array.from({ length: COLS }, () => [
-          randomWeightedSymbol(),
-          randomWeightedSymbol(),
-          randomWeightedSymbol()
-        ]);
-        PAYLINES[0].forEach((rowIdx, colIdx) => {
-          grid[colIdx][rowIdx] = chestSym;
-        });
-        return grid;
-      }
-
-      function pickBotBetAmount(botPts) {
-        const r = Math.random();
-        let desired = 30;
-        if (r < 0.48) desired = 30;
-        else if (r < 0.92) desired = 40;
-        else desired = [15, 50, 60][Math.floor(Math.random() * 3)];
-        return Math.min(botPts, desired);
-      }
-
-      async function runSimulatedPlayerTurn() {
-        if (!simulatedPlayers.length) return;
-        const player = simulatedPlayers[Math.floor(Math.random() * simulatedPlayers.length)];
-
-        if (player.points < 30 || Math.random() < 0.14) {
-          const used = new Set(simulatedPlayers.map((b) => b.name));
-          player.name = generateRandomBotName(used);
-          player.points = 200 + Math.floor(Math.random() * 550);
-          player.lastDelta = 0;
-        }
-
-        const cost = pickBotBetAmount(player.points);
-        if (cost <= 0) return;
-
-        player.points = Math.max(0, player.points - cost);
-        await addPointsToChestOnline(cost, player.name);
-
-        const roll = Math.random();
-        if (roll < 0.25) {
-          const gain = Math.random() < 0.08 ? cost * 3 : Math.round(cost * (0.6 + Math.random() * 0.9));
-          player.points += gain;
-          player.lastDelta = gain - cost;
-          if (chestOnlineReady) {
-            activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
-          }
-        } else {
-          player.lastDelta = -cost;
-          if (chestOnlineReady) {
-            activityTickerEl.textContent = `👤 ${player.name} giró (-${cost} PTS al cofre en línea)`;
-          }
-        }
-
-        saveLocalBots();
-        renderLeaderboard();
-      }
-
-      function getSymbolWeight(sym) {
-        return isLuckActive() && typeof sym.luckyWeight === "number" ? sym.luckyWeight : sym.weight;
-      }
-
-      function randomWeightedSymbol() {
-        const total = SYMBOLS.reduce((acc, s) => acc + getSymbolWeight(s), 0);
-        let roll = Math.random() * total;
-        for (const sym of SYMBOLS) {
-          roll -= getSymbolWeight(sym);
-          if (roll <= 0) return sym;
-        }
-        return SYMBOLS[SYMBOLS.length - 1];
-      }
-
-      function getCurrentMultiplier() {
-        const now = Date.now();
-        if (isLuckEventActive(now)) {
-          return Math.max(drawnLuckMultiplier, eventState.luckMult || 1);
-        }
-        return drawnLuckMultiplier;
-      }
-
-      function syncLadderUi() {
-        const activeMult = getCurrentMultiplier();
-        activeLuckMultiplierBadgeEl.textContent = `🍀 SUERTE SORTEADA: x${activeMult}`;
-        syncAll100StripHighlight(activeMult);
-        bannerCalloutEl.textContent = `Suerte actual: x${activeMult} (1 al 100) • +50 PTS a todos al ganar cofre`;
-      }
-
-      function syncMetersUi() {
-        const spinCost = getCurrentSpinCost();
-        const luckyNow = isLuckActive();
-        betSelectEl.value = selectedBetOption;
-        betSelectEl.disabled = isSpinning || winChoiceOpen || userMode === "loading" || points <= 0;
-        costValEl.textContent = `${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"}`;
-        winValEl.textContent = `${lastWinPoints.toLocaleString("es-ES")} PTS`;
-        pointsValEl.textContent = `${points.toLocaleString("es-ES")} PTS`;
-        luckBadgeEl.classList.toggle("active", luckyNow);
-        spinBtn.disabled = isSpinning || winChoiceOpen || points <= 0 || spinCost <= 0 || userMode === "loading";
-        if (points <= 0 && !isSpinning) {
-          statusToastEl.textContent = "Saldo en 0 PTS (apostaste MÁX). Agrega puntos en minijuego para seguir.";
-        }
-        syncLadderUi();
-        renderBottomEventsBar();
-        renderLeaderboard();
-
-        try {
-          const p = window.parent;
-          if (p && p !== window) {
-            if (typeof p.points === "number") p.points = points;
-            const parentPill = p.document?.getElementById("playPointsPill");
-            if (parentPill) parentPill.textContent = `Points: ${points}`;
-            p.postMessage({ type: "JUEGO2_POINTS_UPDATE", points }, "*");
-          }
-        } catch {
-          // ignorar si no es accesible
-        }
-      }
-
-      function updateCycleCountdownTick() {
-        const now = Date.now();
-        const elapsed = now - cycleStartMs;
-        if (elapsed >= CYCLE_DURATION_MS && !isDrawingRandomMultiplier) {
-          runRandomDrawAnimation(null, now);
-        }
-        const remaining = Math.max(0, CYCLE_DURATION_MS - (Date.now() - cycleStartMs));
-        cycleTimerBadgeEl.textContent = `Sorteo en: ${formatCycleCountdown(remaining)}`;
-        renderBottomEventsBar();
-        renderPollUi();
-      }
-
-      function initBoard() {
-        buildAll100Ui();
-        loadInitialChestPool();
-        positionLuckReelToNumber(drawnLuckMultiplier, true);
-        updateCycleCountdownTick();
-        renderStaticGridWithEffects();
-        syncMetersUi();
       }
 
       function clearHighlights() {
@@ -3220,7 +3266,7 @@
         syncMetersUi();
       }
 
-      async function collectPendingWin() {
+      function collectPendingWin() {
         if (pendingWinPoints <= 0) return;
         collectWinBtn.disabled = true;
         keepSpinningBtn.disabled = true;
@@ -3233,14 +3279,13 @@
         winChoiceOpen = false;
         winChoiceModal.classList.remove("open");
         statusToastEl.textContent = `¡Recogiste +${collected.toLocaleString("es-ES")} PTS (x${getCurrentMultiplier()})!`;
-        await syncPointsToFirestoreIfNeeded(true);
         collectWinBtn.disabled = false;
         keepSpinningBtn.disabled = false;
         syncMetersUi();
       }
 
       async function handleSpin() {
-        if (isSpinning || winChoiceOpen || userMode === "loading") return;
+        if (isSpinning || winChoiceOpen) return;
         updateCycleCountdownTick();
         const spinCost = getCurrentSpinCost();
         if (points <= 0 || spinCost <= 0) {
@@ -3254,15 +3299,13 @@
         isSpinning = true;
         spinBtn.disabled = true;
         clearHighlights();
-        const actorName = userEmail ? userEmail.split("@")[0] : "Jugador";
         statusToastEl.textContent = `Girando carretes con suerte x${getCurrentMultiplier()} (-${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"} al cofre)...`;
         sfxSpinStart();
 
         savePointsLocally(points - spinCost);
         playerNetDelta -= spinCost;
         saveNetDelta(playerNetDelta);
-        await addPointsToChestOnline(spinCost, actorName);
-        syncPointsToFirestoreIfNeeded(false);
+        await addPointsToChestOnline(spinCost, userName);
 
         lastWinPoints = 0;
         pendingWinPoints = 0;
@@ -3300,7 +3343,7 @@
 
         let bombPenaltyApplied = 0;
         if (bombCount > 0) {
-          bombPenaltyApplied = await triggerBombPenalty(bombCount);
+          bombPenaltyApplied = triggerBombPenalty(bombCount);
         }
 
         const result = evaluateGrid(finalGrid, spinCost, cellEffects);
@@ -3312,8 +3355,8 @@
         let chestBonus = 0;
 
         if (wonChestLine) {
-          chestBonus = await claimChestPoolOnline(actorName);
-          activityTickerEl.textContent = `🎉 ¡${actorName} ganó el COFRE (+${chestBonus.toLocaleString("es-ES")} PTS)! +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS a todos`;
+          chestBonus = await claimChestPoolOnline(userName);
+          activityTickerEl.textContent = `🎉 ¡${userName} ganó el COFRE (+${chestBonus.toLocaleString("es-ES")} PTS)! +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS a todos`;
         }
 
         const totalPrize = result.totalPoints + chestBonus;
@@ -3327,16 +3370,16 @@
           if (wonChestLine) {
             triggerPartyAnimation(
               totalPrize,
-              `¡Felicidades a ${actorName}!`,
+              `¡Felicidades a ${userName}!`,
               "¡COFRE GANADO!",
               `🎁 ¡Anuncio de premio: +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS para todos!`
             );
-            grantAnnouncementGiftToPlayer(actorName);
+            grantAnnouncementGiftToPlayer(userName);
             setTimeout(() => openWinChoiceModal(totalPrize), 900);
           } else if (totalPrize >= 150) {
             triggerPartyAnimation(
               totalPrize,
-              `¡Felicidades a ${actorName}!`,
+              `¡Felicidades a ${userName}!`,
               "¡PREMIO MAYOR!",
               ""
             );
@@ -3350,7 +3393,7 @@
 
         const notes = [];
         if (bombPenaltyApplied > 0) {
-          notes.push(`💣 ¡Bomba explotó! -${bombPenaltyApplied} PTS`);
+          notes.push(`💣 ¡Bomba explotó! -${bombPenaltyApplied.toLocaleString("es-ES")} PTS`);
         }
         if (mutatedCrazy) {
           notes.push(`🤪 Crazy Hour cambió frutas`);
@@ -3371,7 +3414,7 @@
         }
       }
 
-      document.getElementById("reelsBoard").addEventListener("click", async (e) => {
+      document.getElementById("reelsBoard").addEventListener("click", (e) => {
         const cell = e.target.closest(".symbol-cell");
         if (!cell || isSpinning) return;
         const c = Number(cell.dataset.col);
@@ -3380,8 +3423,8 @@
         if (cellEffects[c]?.[r] === "bomb") {
           cellEffects[c][r] = null;
           renderStaticGridWithEffects();
-          const lost = await triggerBombPenalty(1);
-          statusToastEl.textContent = `💣 ¡Tocaste una bomba escondida! -${lost} PTS.`;
+          const lost = triggerBombPenalty(1);
+          statusToastEl.textContent = `💣 ¡Tocaste una bomba escondida! -${lost.toLocaleString("es-ES")} PTS.`;
           syncMetersUi();
         }
       });
@@ -3391,7 +3434,7 @@
         paytableContent.innerHTML = [
           `<div><strong>🍀 Luck:</strong> Sube multiplicador y probabilidad por el tiempo que defina el admin.</div>`,
           `<div><strong>🤪 Crazy Hour:</strong> Las frutas pueden cambiar a cualquier otra fruta al girar.</div>`,
-          `<div><strong>💣 Danger:</strong> Salen bombas escondidas en frutas; si explota o la tocas, te quita -${DANGER_BOMB_PENALTY} PTS.</div>`,
+          `<div><strong>💣 Danger:</strong> Salen bombas escondidas en frutas; si explota o la tocas, te quita -${dangerBombPenalty.toLocaleString("es-ES")} PTS (configurable de 5 al infinito).</div>`,
           `<div><strong>🎄❄️ Christmas:</strong> Estilo navideño, nieve cayendo y bolas de nieve que multiplican x${CHRISTMAS_SNOWBALL_MULT} en fruta.</div>`,
           `<hr style="border-color:rgba(255,255,255,0.12);margin:4px 0;">`,
           ...SYMBOLS.map(
@@ -3453,75 +3496,934 @@
         saveLocalBots();
         saveNetDelta(playerNetDelta);
         localStorage.setItem(LOCAL_POINTS_KEY, String(points));
-        syncPointsToFirestoreIfNeeded(true);
       });
 
       paytableBtn.addEventListener("click", openPaytable);
       closePaytableBtn.addEventListener("click", () => paytableModal.classList.remove("open"));
 
+      function initBoard() {
+        buildAll100Ui();
+        loadInitialChestPool();
+        positionLuckReelToNumber(drawnLuckMultiplier, true);
+        updateCycleCountdownTick();
+        renderStaticGridWithEffects();
+        syncMetersUi();
+        pollSupabaseState();
+      }
+
       setInterval(runSimulatedPlayerTurn, 3400);
       setInterval(runBotVoteTick, 500);
       setInterval(updateCycleCountdownTick, 1000);
       setInterval(animateLuckVerticalBounceStep, 420);
+      setInterval(pollSupabaseState, 2200);
 
       initBoard();
-
-      onAuthStateChanged(auth, async (user) => {
-        const parentPts = readParentPoints();
-        const localRaw = localStorage.getItem(LOCAL_POINTS_KEY);
-        const hasLocal = localRaw !== null && Number.isFinite(Number(localRaw));
-        const localPts = hasLocal ? Math.max(0, Math.floor(Number(localRaw))) : null;
-
-        if (user) {
-          userMode = "google";
-          googleUid = user.uid;
-          userEmail = String(user.email || "").trim().toLowerCase();
-          isLuckyAccount = userEmail === LUCKY_ACCOUNT_EMAIL;
-
-          let firestorePts = null;
-          try {
-            const snap = await getDoc(doc(db, "artifacts", "poor-point", "users", user.uid));
-            if (snap.exists() && Number.isFinite(Number(snap.data()?.points))) {
-              firestorePts = Math.max(0, Math.floor(Number(snap.data().points)));
-              lastSyncedFirestorePoints = firestorePts;
-            }
-          } catch {
-            // ignorar fallo de red
-          }
-
-          if (parentPts !== null && parentPts > 0) {
-            points = parentPts;
-          } else if (firestorePts !== null && firestorePts > 0) {
-            points = firestorePts;
-          } else if (localPts !== null && localPts > 0) {
-            points = localPts;
-          } else if (localPts !== null) {
-            points = localPts;
-          } else if (firestorePts !== null) {
-            points = firestorePts;
-          } else {
-            points = DEFAULT_TEST_POINTS;
-          }
-
-          localStorage.setItem(LOCAL_POINTS_KEY, String(points));
-          syncPointsToFirestoreIfNeeded(true);
-        } else {
-          userMode = "test";
-          googleUid = "";
-          userEmail = "";
-          isLuckyAccount = false;
-          if (parentPts !== null && parentPts > 0) {
-            points = parentPts;
-          } else if (localPts !== null) {
-            points = localPts;
-          } else {
-            points = DEFAULT_TEST_POINTS;
-          }
-          localStorage.setItem(LOCAL_POINTS_KEY, String(points));
-        }
-        syncMetersUi();
-      });
     }
+  </script>
+</body>
+</html>
+```[cite: 1]
+
+---
+
+### `minijuegoadmin.html`
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minijuego Admin — Control de Cofre, Sorteo y Eventos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: linear-gradient(155deg, #1a0926 0%, #2d123d 55%, #12081a 100%);
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .admin-wrap {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(24, 10, 36, 0.94);
+      border: 2px solid #f5b935;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(253, 224, 71, 0.25);
+      padding-bottom: 12px;
+    }
+
+    .admin-head h1 {
+      font-size: 1.25rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .back-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #d8b4fe;
+      font-weight: 800;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      color: #4ade80;
+      font-weight: 900;
+    }
+
+    .panel-section {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-section h2 {
+      font-size: 0.98rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .event-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-box-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #fde047;
+    }
+
+    .event-box-desc {
+      font-size: 0.76rem;
+      color: #e9d5ff;
+      line-height: 1.3;
+    }
+
+    .row-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid #f5b935;
+      background: #12061c;
+      color: #ffffff;
+      font-weight: 800;
+      min-width: 110px;
+      flex: 1;
+      outline: none;
+    }
+
+    button {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #261000;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #f87171 0%, #b91c1c 100%);
+      color: #ffffff;
+    }
+
+    .results-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: #bae6fd;
+      font-weight: 800;
+    }
+
+    .result-bar-item {
+      position: relative;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .result-bar-item.leader {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    .result-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: rgba(56, 189, 248, 0.22);
+      z-index: 0;
+      transition: width 0.25s ease;
+    }
+
+    .result-bar-item.leader .result-bar-fill {
+      background: rgba(74, 222, 128, 0.24);
+    }
+
+    .result-bar-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .log-msg {
+      min-height: 22px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-head">
+      <h1>🛠️ MINIJUEGO ADMIN — COFRE, SORTEO X1–X100 &amp; EVENTOS</h1>
+      <a class="back-btn" href="juego2.html?desde=minijuego">← Volver a Juego 2</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-label">COFRE EN LÍNEA ACTUAL</span>
+        <span class="stat-val" id="adminChestPool">0 PTS</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">SUERTE SORTEADA ACTUAL</span>
+        <span class="stat-val" id="adminDrawnMult">x1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">PRÓXIMO SORTEO (CADA 2 MIN)</span>
+        <span class="stat-val" id="adminCycleTimer">02:00</span>
+      </div>
+    </div>
+
+    <section class="panel-section">
+      <h2>👑🤴 Anuncio en Vivo de Admin (Dura 10 Segundos)</h2>
+      <div class="row-controls">
+        <input type="text" id="adminBroadcastInput" maxlength="140" placeholder="Escribe un mensaje para todos (desaparece a los 10s)..." />
+        <button type="button" class="btn-gold" id="sendAdminBroadcastBtn">📢 Enviar Anuncio (10s)</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>🗳️ Votaciones en Vivo (Los Bots Votan 1 Vez Tras 5s)</h2>
+      <div class="row-controls">
+        <input type="text" id="pollQuestionInput" maxlength="120" placeholder="Pregunta (ej. ¿Qué evento activamos?)" value="¿Qué evento activamos ahora?" />
+        <input type="number" id="pollDurationInput" min="10" max="600" placeholder="Segundos" value="60" style="max-width:110px;" />
+        <input type="number" id="pollBotCountInput" min="1" max="500" placeholder="Bots (ej. 300)" value="300" style="max-width:120px;" />
+      </div>
+      <div class="row-controls">
+        <input type="text" id="pollOptionsInput" maxlength="180" placeholder="Opciones separadas por coma (ej. Crazy Hour, Danger, Christmas)" value="🤪 Crazy Hour, 💣 Danger, 🎄 Christmas" />
+        <button type="button" class="btn-green" id="startPollBtn">🗳️ Iniciar Votación</button>
+        <button type="button" class="btn-red" id="stopPollBtn">Cerrar</button>
+      </div>
+
+      <div class="results-box" id="pollResultsBox">
+        <div class="results-meta">
+          <span id="pollResultsStatus">Estado: Sin votación activa</span>
+          <span id="pollResultsBotsCount">Bots: 0 / 0 • Total: 0 votos</span>
+        </div>
+        <div id="pollResultsQuestion" style="font-size:0.88rem;font-weight:900;color:#fde047;"></div>
+        <div id="pollResultsBars" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="pollResultsLastVoter" style="font-size:0.75rem;color:#cbd5e1;"></div>
+        <div class="row-controls" style="margin-top:4px;">
+          <button type="button" class="btn-green" id="applyWinningOptionBtn">⚡ Activar Opción Ganadora</button>
+          <button type="button" class="btn-red" id="clearPollResultsBtn">🗑️ Limpiar Resultados</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>1. Eventos en Vivo (Aparecen abajo con emoji y duración)</h2>
+      <div class="event-grid">
+        <div class="event-box">
+          <div class="event-box-title">🍀 Luck (Suerte y Multiplicador)</div>
+          <div class="event-box-desc">Define cuánto multiplica (1–100, o vacío para azar) y cuántos segundos dura.</div>
+          <div class="row-controls">
+            <input type="number" id="luckMultInput" min="1" max="100" placeholder="Mult (1-100)" value="25" />
+            <input type="number" id="luckSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+          </div>
+          <div class="row-controls">
+            <button type="button" class="btn-green" id="activateLuckEventBtn">Activar 🍀 Luck</button>
+            <button type="button" class="btn-red" id="stopLuckEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">🤪 Crazy Hour</div>
+          <div class="event-box-desc">Las frutas pueden cambiar a cualquier otra fruta durante la duración indicada.</div>
+          <div class="row-controls">
+            <input type="number" id="crazySecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+            <button type="button" class="btn-gold" id="activateCrazyEventBtn">Activar 🤪</button>
+            <button type="button" class="btn-red" id="stopCrazyEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">💣 Danger (Puntos que quita bomba: 5 al ∞)</div>
+          <div class="event-box-desc">Elige cuántos puntos quita cada bomba (mínimo 5 hasta infinito) y la duración en segundos.</div>
+          <div class="row-controls">
+            <input type="number" id="dangerPenaltyInput" min="5" step="1" placeholder="Quita (5 al ∞)" value="10" />
+            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+          </div>
+          <div class="row-controls">
+            <button type="button" class="btn-gold" id="activateDangerEventBtn">Activar 💣</button>
+            <button type="button" class="btn-red" id="stopDangerEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">🎄❄️ Christmas (Nieve y x5)</div>
+          <div class="event-box-desc">Decoración navideña, nieve cayendo y bolas de nieve que multiplican x5 en fruta.</div>
+          <div class="row-controls">
+            <input type="number" id="christmasSecInput" min="5" max="3600" placeholder="Segundos" value="90" />
+            <button type="button" class="btn-green" id="activateChristmasEventBtn">Activar 🎄❄️</button>
+            <button type="button" class="btn-red" id="stopChristmasEventBtn">Apagar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>2. Administrar Saldo del Cofre en Línea</h2>
+      <div class="row-controls">
+        <input type="number" id="chestAmountInput" min="0" max="1000000" placeholder="Ej. 5000" />
+        <button type="button" class="btn-green" id="setChestBtn">Guardar Saldo Cofre</button>
+        <button type="button" class="btn-gold" id="addChest100Btn">+1.000 PTS al Cofre</button>
+        <button type="button" class="btn-red" id="resetChest5Btn">Reiniciar Cofre a 5 PTS</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>3. Sorteo de Suerte X1 hasta X100 (Cada 2 Minutos)</h2>
+      <div class="row-controls">
+        <input type="number" id="customLuckNumInput" min="1" max="100" placeholder="Número 1 al 100 (opcional)" />
+        <button type="button" class="btn-gold" id="forceCycleResetBtn">🎲 Sortear / Aplicar Ahora</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>4. Lanzar Celebración y Regalo (+50 PTS a Todos)</h2>
+      <div class="row-controls">
+        <input type="text" id="winnerNameInput" placeholder="Nombre ganador (ej. Andy)" value="Andy" />
+        <input type="number" id="giftAmountInput" min="1" max="1000000" placeholder="Premio cofre" value="500" />
+        <button type="button" class="btn-gold" id="triggerPartyBtn">🎉 Disparar Anuncio +50 PTS</button>
+      </div>
+    </section>
+
+    <div class="log-msg" id="adminLog">Listo para administrar en tiempo real.</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUiQaampVsnUryYS9BamEQ761vFJPDyp4",
+      authDomain: "poor-point.firebaseapp.com",
+      projectId: "poor-point",
+      storageBucket: "poor-point.firebasestorage.app",
+      messagingSenderId: "159292993963",
+      appId: "1:159292993963:web:7566a4ac37a15ee94122ee",
+      measurementId: "G-HCDKSLNR33"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const liveChestDocRef = doc(db, "artifacts", "poor-point", "public", "juego2_chest");
+
+    const CYCLE_DURATION_MS = 2 * 60 * 1000;
+    const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
+    const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
+    const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
+    const MAX_CHEST_POOL = 1000000;
+    const MIN_BOMB_PENALTY = 5;
+
+    function normalizeBombPenalty(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num) || num < MIN_BOMB_PENALTY) {
+        return MIN_BOMB_PENALTY;
+      }
+      return Math.floor(num);
+    }
+
+    const adminChestPoolEl = document.getElementById("adminChestPool");
+    const adminDrawnMultEl = document.getElementById("adminDrawnMult");
+    const adminCycleTimerEl = document.getElementById("adminCycleTimer");
+    const adminLogEl = document.getElementById("adminLog");
+
+    const adminBroadcastInput = document.getElementById("adminBroadcastInput");
+    const sendAdminBroadcastBtn = document.getElementById("sendAdminBroadcastBtn");
+
+    const pollQuestionInput = document.getElementById("pollQuestionInput");
+    const pollDurationInput = document.getElementById("pollDurationInput");
+    const pollBotCountInput = document.getElementById("pollBotCountInput");
+    const pollOptionsInput = document.getElementById("pollOptionsInput");
+    const startPollBtn = document.getElementById("startPollBtn");
+    const stopPollBtn = document.getElementById("stopPollBtn");
+
+    const pollResultsStatusEl = document.getElementById("pollResultsStatus");
+    const pollResultsBotsCountEl = document.getElementById("pollResultsBotsCount");
+    const pollResultsQuestionEl = document.getElementById("pollResultsQuestion");
+    const pollResultsBarsEl = document.getElementById("pollResultsBars");
+    const pollResultsLastVoterEl = document.getElementById("pollResultsLastVoter");
+    const applyWinningOptionBtn = document.getElementById("applyWinningOptionBtn");
+    const clearPollResultsBtn = document.getElementById("clearPollResultsBtn");
+
+    const luckMultInput = document.getElementById("luckMultInput");
+    const luckSecInput = document.getElementById("luckSecInput");
+    const activateLuckEventBtn = document.getElementById("activateLuckEventBtn");
+    const stopLuckEventBtn = document.getElementById("stopLuckEventBtn");
+
+    const crazySecInput = document.getElementById("crazySecInput");
+    const activateCrazyEventBtn = document.getElementById("activateCrazyEventBtn");
+    const stopCrazyEventBtn = document.getElementById("stopCrazyEventBtn");
+
+    const dangerPenaltyInput = document.getElementById("dangerPenaltyInput");
+    const dangerSecInput = document.getElementById("dangerSecInput");
+    const activateDangerEventBtn = document.getElementById("activateDangerEventBtn");
+    const stopDangerEventBtn = document.getElementById("stopDangerEventBtn");
+
+    const christmasSecInput = document.getElementById("christmasSecInput");
+    const activateChristmasEventBtn = document.getElementById("activateChristmasEventBtn");
+    const stopChristmasEventBtn = document.getElementById("stopChristmasEventBtn");
+
+    const chestAmountInput = document.getElementById("chestAmountInput");
+    const setChestBtn = document.getElementById("setChestBtn");
+    const addChest100Btn = document.getElementById("addChest100Btn");
+    const resetChest5Btn = document.getElementById("resetChest5Btn");
+
+    const customLuckNumInput = document.getElementById("customLuckNumInput");
+    const forceCycleResetBtn = document.getElementById("forceCycleResetBtn");
+
+    const winnerNameInput = document.getElementById("winnerNameInput");
+    const giftAmountInput = document.getElementById("giftAmountInput");
+    const triggerPartyBtn = document.getElementById("triggerPartyBtn");
+
+    let currentPool = 35;
+    let cycleStart = Number(localStorage.getItem(CYCLE_RESET_KEY)) || Date.now();
+    let currentDrawn = Number(localStorage.getItem(CYCLE_MULT_KEY)) || 1;
+    let latestPollData = null;
+    let currentEvents = {
+      luckUntil: 0,
+      luckMult: 1,
+      crazyUntil: 0,
+      dangerUntil: 0,
+      dangerPenalty: 10,
+      christmasUntil: 0
+    };
+
+    function formatPts(n) {
+      return `${Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("es-ES")} PTS`;
+    }
+
+    function parseSeconds(inputEl, fallback = 60) {
+      const n = Number(inputEl.value);
+      return Number.isFinite(n) && n >= 5 ? Math.min(3600, Math.floor(n)) : fallback;
+    }
+
+    async function pushEventsToCloud(nextEvents, logText) {
+      currentEvents = { ...currentEvents, ...nextEvents };
+      await setDoc(
+        liveChestDocRef,
+        {
+          events: currentEvents,
+          adminForceLuck: Number(currentEvents.luckUntil) > Date.now(),
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = logText;
+    }
+
+    function getWinningPollOption(pollObj) {
+      if (!pollObj || !Array.isArray(pollObj.options) || pollObj.options.length === 0) return null;
+      const votes = Array.isArray(pollObj.votes) ? pollObj.votes : [];
+      let bestIdx = 0;
+      let bestVotes = -1;
+      pollObj.options.forEach((_, idx) => {
+        const v = Number(votes[idx]) || 0;
+        if (v > bestVotes) {
+          bestVotes = v;
+          bestIdx = idx;
+        }
+      });
+      return { index: bestIdx, label: pollObj.options[bestIdx], votes: Math.max(0, bestVotes) };
+    }
+
+    function renderAdminPollResults(pollObj) {
+      latestPollData = pollObj && pollObj.question && Array.isArray(pollObj.options) ? pollObj : null;
+
+      if (!latestPollData) {
+        pollResultsStatusEl.textContent = "Estado: Sin votación registrada";
+        pollResultsBotsCountEl.textContent = "Bots: 0 / 0 • Total: 0 votos";
+        pollResultsQuestionEl.textContent = "";
+        pollResultsBarsEl.innerHTML = `<div style="font-size:0.78rem;color:#94a3b8;">Inicia una votación para ver los votos en vivo aquí.</div>`;
+        pollResultsLastVoterEl.textContent = "";
+        return;
+      }
+
+      const now = Date.now();
+      const remMs = Math.max(0, Number(latestPollData.endsAt || 0) - now);
+      const isOpen = remMs > 0;
+      pollResultsStatusEl.textContent = isOpen
+        ? `Estado: 🟢 En curso (${Math.ceil(remMs / 1000)}s restantes)`
+        : "Estado: ⏹️ Finalizada";
+
+      const targetBots = Number(latestPollData.botTargetCount) || 0;
+      const votedBots = Number(latestPollData.botsVotedCount) || 0;
+      const votesArr = latestPollData.options.map((_, i) => Number(latestPollData.votes?.[i]) || 0);
+      const totalVotes = votesArr.reduce((acc, n) => acc + n, 0);
+      const winner = getWinningPollOption(latestPollData);
+
+      pollResultsBotsCountEl.textContent = `Bots: ${votedBots} / ${targetBots} • Total: ${totalVotes} votos`;
+      pollResultsQuestionEl.textContent = `Pregunta: "${latestPollData.question}"`;
+
+      pollResultsBarsEl.innerHTML = latestPollData.options
+        .map((opt, idx) => {
+          const v = votesArr[idx];
+          const pct = totalVotes > 0 ? Math.round((v / totalVotes) * 100) : 0;
+          const isLeader = winner && winner.index === idx && totalVotes > 0;
+          return `
+            <div class="result-bar-item ${isLeader ? "leader" : ""}">
+              <div class="result-bar-fill" style="width:${pct}%"></div>
+              <div class="result-bar-content">
+                <span>${isLeader ? "🏆 " : "• "}${opt}</span>
+                <span>${v} votos (${pct}%)</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      pollResultsLastVoterEl.textContent = latestPollData.lastVoterText
+        ? `Último registro: ${latestPollData.lastVoterText}`
+        : "";
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      if (now - cycleStart >= CYCLE_DURATION_MS) {
+        cycleStart = now;
+        localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
+      }
+      const rem = Math.max(0, CYCLE_DURATION_MS - (now - cycleStart));
+      const sec = Math.ceil(rem / 1000);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      adminCycleTimerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      adminDrawnMultEl.textContent = `x${currentDrawn}`;
+      if (latestPollData) {
+        renderAdminPollResults(latestPollData);
+      }
+    }
+
+    onSnapshot(liveChestDocRef, (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      if (typeof d.pool === "number") {
+        currentPool = d.pool;
+        adminChestPoolEl.textContent = formatPts(currentPool);
+      }
+      if (typeof d.adminDrawnMultiplier === "number") {
+        currentDrawn = d.adminDrawnMultiplier;
+        adminDrawnMultEl.textContent = `x${currentDrawn}`;
+      }
+      if (d.events && typeof d.events === "object") {
+        currentEvents = { ...currentEvents, ...d.events };
+        if (typeof currentEvents.dangerPenalty === "number") {
+          dangerPenaltyInput.value = String(normalizeBombPenalty(currentEvents.dangerPenalty));
+        }
+      }
+      if (typeof d.adminCycleResetAt === "number" && d.adminCycleResetAt > cycleStart) {
+        cycleStart = d.adminCycleResetAt;
+        localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
+      }
+      if (d.poll && typeof d.poll === "object") {
+        renderAdminPollResults(d.poll);
+      }
+    });
+
+    try {
+      const savedLocalPoll = localStorage.getItem(LOCAL_POLL_KEY);
+      if (savedLocalPoll) {
+        renderAdminPollResults(JSON.parse(savedLocalPoll));
+      }
+    } catch {
+      // ignorar
+    }
+
+    sendAdminBroadcastBtn.addEventListener("click", async () => {
+      const msg = (adminBroadcastInput.value || "").trim();
+      if (!msg) {
+        adminLogEl.textContent = "Escribe un mensaje antes de enviar el anuncio.";
+        return;
+      }
+      const now = Date.now();
+      const noticeId = `notice_${now}_${Math.random().toString(36).slice(2, 7)}`;
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          adminNotice: {
+            id: noticeId,
+            text: msg,
+            role: "ADMIN",
+            createdAt: now,
+            expiresAt: now + 10000
+          },
+          updatedAt: now
+        },
+        { merge: true }
+      );
+
+      adminBroadcastInput.value = "";
+      adminLogEl.textContent = `👑🤴 Anuncio de ADMIN enviado: "${msg}" (desaparece en 10s).`;
+    });
+
+    startPollBtn.addEventListener("click", async () => {
+      const q = (pollQuestionInput.value || "").trim();
+      const rawOpts = (pollOptionsInput.value || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      if (!q || rawOpts.length < 2) {
+        adminLogEl.textContent = "Escribe una pregunta y al menos 2 opciones separadas por coma.";
+        return;
+      }
+
+      const secs = parseSeconds(pollDurationInput, 60);
+      const rawBots = Number(pollBotCountInput?.value);
+      const botTargetCount = Number.isFinite(rawBots)
+        ? Math.max(1, Math.min(500, Math.floor(rawBots)))
+        : 300;
+
+      const now = Date.now();
+      const pollObj = {
+        id: `poll_${now}_${Math.random().toString(36).slice(2, 6)}`,
+        question: q,
+        options: rawOpts,
+        votes: rawOpts.map(() => 0),
+        botTargetCount,
+        botsVotedCount: 0,
+        botsVotedDone: false,
+        startedAt: now,
+        endsAt: now + secs * 1000,
+        lastVoterText: `⏳ Esperando 5s para que voten los ${botTargetCount} bots (1 voto c/u)...`
+      };
+
+      try {
+        localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(pollObj));
+      } catch {
+        // ignorar
+      }
+
+      renderAdminPollResults(pollObj);
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          poll: pollObj,
+          updatedAt: now
+        },
+        { merge: true }
+      );
+
+      adminLogEl.textContent = `🗳️ Votación iniciada por ${secs}s (${botTargetCount} bots votarán 1 vez tras 5s): "${q}".`;
+    });
+
+    stopPollBtn.addEventListener("click", async () => {
+      const closedPoll = {
+        id: `closed_${Date.now()}`,
+        question: "",
+        options: [],
+        votes: [],
+        endsAt: 0,
+        lastVoterText: ""
+      };
+      try {
+        localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(closedPoll));
+      } catch {
+        // ignorar
+      }
+      renderAdminPollResults(null);
+      await setDoc(liveChestDocRef, { poll: closedPoll, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = "🗳️ Votación cerrada.";
+    });
+
+    applyWinningOptionBtn.addEventListener("click", async () => {
+      const winner = getWinningPollOption(latestPollData);
+      if (!winner) {
+        adminLogEl.textContent = "No hay una opción ganadora disponible todavía.";
+        return;
+      }
+
+      const normalized = winner.label.toLowerCase();
+      const secs = 60;
+      if (normalized.includes("crazy")) {
+        await pushEventsToCloud(
+          { crazyUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Crazy Hour activado por ${secs}s.`
+        );
+      } else if (normalized.includes("danger")) {
+        const pen = normalizeBombPenalty(dangerPenaltyInput?.value);
+        await pushEventsToCloud(
+          { dangerUntil: Date.now() + secs * 1000, dangerPenalty: pen },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger (-${pen.toLocaleString("es-ES")}) activado por ${secs}s.`
+        );
+      } else if (normalized.includes("christmas") || normalized.includes("navidad")) {
+        await pushEventsToCloud(
+          { christmasUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Christmas activado por ${secs}s.`
+        );
+      } else if (normalized.includes("luck") || normalized.includes("suerte")) {
+        await pushEventsToCloud(
+          { luckUntil: Date.now() + secs * 1000, luckMult: 25 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Luck x25 activado por ${secs}s.`
+        );
+      } else {
+        adminLogEl.textContent = `🏆 Opción ganadora actual: "${winner.label}" con ${winner.votes} votos.`;
+      }
+    });
+
+    clearPollResultsBtn.addEventListener("click", async () => {
+      try {
+        localStorage.removeItem(LOCAL_POLL_KEY);
+      } catch {
+        // ignorar
+      }
+      await setDoc(liveChestDocRef, { poll: null, updatedAt: Date.now() }, { merge: true });
+      renderAdminPollResults(null);
+      adminLogEl.textContent = "🗑️ Resultados de votación limpiados.";
+    });
+
+    activateLuckEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(luckSecInput, 60);
+      const rawMult = Number(luckMultInput.value);
+      const mult =
+        Number.isFinite(rawMult) && rawMult >= 1 && rawMult <= 100
+          ? Math.floor(rawMult)
+          : 1 + Math.floor(Math.random() * 100);
+      await pushEventsToCloud(
+        { luckUntil: Date.now() + secs * 1000, luckMult: mult },
+        `🍀 Evento Luck x${mult} activado por ${secs}s.`
+      );
+    });
+
+    stopLuckEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ luckUntil: 0 }, "🍀 Evento Luck detenido.");
+    });
+
+    activateCrazyEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(crazySecInput, 60);
+      await pushEventsToCloud(
+        { crazyUntil: Date.now() + secs * 1000 },
+        `🤪 Crazy Hour activado por ${secs}s (frutas cambian a otras frutas).`
+      );
+    });
+
+    stopCrazyEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ crazyUntil: 0 }, "🤪 Crazy Hour detenido.");
+    });
+
+    activateDangerEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(dangerSecInput, 60);
+      const penalty = normalizeBombPenalty(dangerPenaltyInput?.value);
+      dangerPenaltyInput.value = String(penalty);
+      await pushEventsToCloud(
+        { dangerUntil: Date.now() + secs * 1000, dangerPenalty: penalty },
+        `💣 Danger activado por ${secs}s (cada bomba quita -${penalty.toLocaleString("es-ES")} PTS).`
+      );
+    });
+
+    stopDangerEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ dangerUntil: 0 }, "💣 Danger detenido.");
+    });
+
+    activateChristmasEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(christmasSecInput, 90);
+      await pushEventsToCloud(
+        { christmasUntil: Date.now() + secs * 1000 },
+        `🎄❄️ Christmas activado por ${secs}s (decoración, nieve cayendo y bolas de nieve x5).`
+      );
+    });
+
+    stopChristmasEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ christmasUntil: 0 }, "🎄❄️ Christmas detenido.");
+    });
+
+    setChestBtn.addEventListener("click", async () => {
+      const val = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(chestAmountInput.value) || 0)));
+      await setDoc(liveChestDocRef, { pool: val, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `Cofre actualizado en línea a ${formatPts(val)}.`;
+    });
+
+    addChest100Btn.addEventListener("click", async () => {
+      const next = Math.min(MAX_CHEST_POOL, currentPool + 1000);
+      await setDoc(liveChestDocRef, { pool: next, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `Se sumaron +1.000 PTS al cofre (${formatPts(next)}).`;
+    });
+
+    resetChest5Btn.addEventListener("click", async () => {
+      await setDoc(liveChestDocRef, { pool: 5, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = "Cofre reiniciado a 5 PTS en línea.";
+    });
+
+    forceCycleResetBtn.addEventListener("click", async () => {
+      const now = Date.now();
+      const rawCustom = Number(customLuckNumInput.value);
+      const chosen =
+        Number.isFinite(rawCustom) && rawCustom >= 1 && rawCustom <= 100
+          ? Math.floor(rawCustom)
+          : 1 + Math.floor(Math.random() * 100);
+
+      cycleStart = now;
+      currentDrawn = chosen;
+      localStorage.setItem(CYCLE_RESET_KEY, String(now));
+      localStorage.setItem(CYCLE_MULT_KEY, String(chosen));
+      adminDrawnMultEl.textContent = `x${chosen}`;
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          adminCycleResetAt: now,
+          adminDrawnMultiplier: chosen,
+          updatedAt: now
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = `🎲 Sorteo enviado: salió x${chosen} (ciclo de 2 minutos reiniciado).`;
+    });
+
+    triggerPartyBtn.addEventListener("click", async () => {
+      const winnerName = (winnerNameInput.value || "Admin").trim();
+      const prize = Math.max(1, Math.floor(Number(giftAmountInput.value) || 500));
+      const eventId = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      await setDoc(
+        liveChestDocRef,
+        {
+          lastWinnerName: winnerName,
+          lastWinAmount: prize,
+          giftPts: 50,
+          eventId,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = `🎉 Anuncio enviado para ${winnerName} (+${prize.toLocaleString("es-ES")} PTS y +50 PTS a todos).`;
+    });
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
   </script>
 </body>
 </html>
