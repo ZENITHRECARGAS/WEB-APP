@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minijuego Admin — Control de Cofre, Sorteo y Eventos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: linear-gradient(155deg, #1a0926 0%, #2d123d 55%, #12081a 100%);
+      color: #ffffff;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .admin-wrap {
+      width: 100%;
+      max-width: 860px;
+      background: rgba(24, 10, 36, 0.94);
+      border: 2px solid #f5b935;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .admin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(253, 224, 71, 0.25);
+      padding-bottom: 12px;
+    }
+
+    .admin-head h1 {
+      font-size: 1.25rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .back-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #d8b4fe;
+      font-weight: 800;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      color: #4ade80;
+      font-weight: 900;
+    }
+
+    .panel-section {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-section h2 {
+      font-size: 0.98rem;
+      color: #fde047;
+      font-weight: 900;
+    }
+
+    .event-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .event-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(253, 224, 71, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-box-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: #fde047;
+    }
+
+    .event-box-desc {
+      font-size: 0.76rem;
+      color: #e9d5ff;
+      line-height: 1.3;
+    }
+
+    .row-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid #f5b935;
+      background: #12061c;
+      color: #ffffff;
+      font-weight: 800;
+      min-width: 110px;
+      flex: 1;
+      outline: none;
+    }
+
+    button {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #261000;
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #f87171 0%, #b91c1c 100%);
+      color: #ffffff;
+    }
+
+    .log-msg {
+      min-height: 22px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-head">
+      <h1>🛠️ MINIJUEGO ADMIN — COFRE, SORTEO X1–X100 &amp; EVENTOS</h1>
+      <a class="back-btn" href="juego2.html?desde=minijuego">← Volver a Juego 2</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="stat-label">COFRE EN LÍNEA ACTUAL</span>
+        <span class="stat-val" id="adminChestPool">0 PTS</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">SUERTE SORTEADA ACTUAL</span>
+        <span class="stat-val" id="adminDrawnMult">x1</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">PRÓXIMO SORTEO (CADA 2 MIN)</span>
+        <span class="stat-val" id="adminCycleTimer">02:00</span>
+      </div>
+    </div>
+
+    <section class="panel-section">
+      <h2>1. Eventos en Vivo (Aparecen abajo con emoji y duración)</h2>
+      <div class="event-grid">
+        <div class="event-box">
+          <div class="event-box-title">🍀 Luck (Suerte y Multiplicador)</div>
+          <div class="event-box-desc">Define cuánto multiplica (1–100, o vacío para azar) y cuántos segundos dura.</div>
+          <div class="row-controls">
+            <input type="number" id="luckMultInput" min="1" max="100" placeholder="Mult (1-100)" value="25" />
+            <input type="number" id="luckSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+          </div>
+          <div class="row-controls">
+            <button type="button" class="btn-green" id="activateLuckEventBtn">Activar 🍀 Luck</button>
+            <button type="button" class="btn-red" id="stopLuckEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">🤪 Crazy Hour</div>
+          <div class="event-box-desc">Las frutas pueden cambiar a cualquier otra fruta durante la duración indicada.</div>
+          <div class="row-controls">
+            <input type="number" id="crazySecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+            <button type="button" class="btn-gold" id="activateCrazyEventBtn">Activar 🤪</button>
+            <button type="button" class="btn-red" id="stopCrazyEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">💣 Danger (-10 PTS)</div>
+          <div class="event-box-desc">Aparece bomba escondida en frutas; si explota o la tocas, resta -10 PTS.</div>
+          <div class="row-controls">
+            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+            <button type="button" class="btn-gold" id="activateDangerEventBtn">Activar 💣</button>
+            <button type="button" class="btn-red" id="stopDangerEventBtn">Apagar</button>
+          </div>
+        </div>
+
+        <div class="event-box">
+          <div class="event-box-title">🎄❄️ Christmas (Nieve y x5)</div>
+          <div class="event-box-desc">Decoración navideña, nieve cayendo y bolas de nieve que multiplican x5 en fruta.</div>
+          <div class="row-controls">
+            <input type="number" id="christmasSecInput" min="5" max="3600" placeholder="Segundos" value="90" />
+            <button type="button" class="btn-green" id="activateChristmasEventBtn">Activar 🎄❄️</button>
+            <button type="button" class="btn-red" id="stopChristmasEventBtn">Apagar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>2. Administrar Saldo del Cofre en Línea</h2>
+      <div class="row-controls">
+        <input type="number" id="chestAmountInput" min="0" max="1000000" placeholder="Ej. 5000" />
+        <button type="button" class="btn-green" id="setChestBtn">Guardar Saldo Cofre</button>
+        <button type="button" class="btn-gold" id="addChest100Btn">+1.000 PTS al Cofre</button>
+        <button type="button" class="btn-red" id="resetChest5Btn">Reiniciar Cofre a 5 PTS</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>3. Sorteo de Suerte X1 hasta X100 (Cada 2 Minutos)</h2>
+      <div class="row-controls">
+        <input type="number" id="customLuckNumInput" min="1" max="100" placeholder="Número 1 al 100 (opcional)" />
+        <button type="button" class="btn-gold" id="forceCycleResetBtn">🎲 Sortear / Aplicar Ahora</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>4. Lanzar Celebración y Regalo (+50 PTS a Todos)</h2>
+      <div class="row-controls">
+        <input type="text" id="winnerNameInput" placeholder="Nombre ganador (ej. Andy)" value="Andy" />
+        <input type="number" id="giftAmountInput" min="1" max="1000000" placeholder="Premio cofre" value="500" />
+        <button type="button" class="btn-gold" id="triggerPartyBtn">🎉 Disparar Anuncio +50 PTS</button>
+      </div>
+    </section>
+
+    <div class="log-msg" id="adminLog">Listo para administrar en tiempo real.</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCUiQaampVsnUryYS9BamEQ761vFJPDyp4",
+      authDomain: "poor-point.firebaseapp.com",
+      projectId: "poor-point",
+      storageBucket: "poor-point.firebasestorage.app",
+      messagingSenderId: "159292993963",
+      appId: "1:159292993963:web:7566a4ac37a15ee94122ee",
+      measurementId: "G-HCDKSLNR33"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const liveChestDocRef = doc(db, "artifacts", "poor-point", "public", "juego2_chest");
+
+    const CYCLE_DURATION_MS = 2 * 60 * 1000;
+    const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
+    const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
+    const MAX_CHEST_POOL = 1000000;
+
+    const adminChestPoolEl = document.getElementById("adminChestPool");
+    const adminDrawnMultEl = document.getElementById("adminDrawnMult");
+    const adminCycleTimerEl = document.getElementById("adminCycleTimer");
+    const adminLogEl = document.getElementById("adminLog");
+
+    const luckMultInput = document.getElementById("luckMultInput");
+    const luckSecInput = document.getElementById("luckSecInput");
+    const activateLuckEventBtn = document.getElementById("activateLuckEventBtn");
+    const stopLuckEventBtn = document.getElementById("stopLuckEventBtn");
+
+    const crazySecInput = document.getElementById("crazySecInput");
+    const activateCrazyEventBtn = document.getElementById("activateCrazyEventBtn");
+    const stopCrazyEventBtn = document.getElementById("stopCrazyEventBtn");
+
+    const dangerSecInput = document.getElementById("dangerSecInput");
+    const activateDangerEventBtn = document.getElementById("activateDangerEventBtn");
+    const stopDangerEventBtn = document.getElementById("stopDangerEventBtn");
+
+    const christmasSecInput = document.getElementById("christmasSecInput");
+    const activateChristmasEventBtn = document.getElementById("activateChristmasEventBtn");
+    const stopChristmasEventBtn = document.getElementById("stopChristmasEventBtn");
+
+    const chestAmountInput = document.getElementById("chestAmountInput");
+    const setChestBtn = document.getElementById("setChestBtn");
+    const addChest100Btn = document.getElementById("addChest100Btn");
+    const resetChest5Btn = document.getElementById("resetChest5Btn");
+
+    const customLuckNumInput = document.getElementById("customLuckNumInput");
+    const forceCycleResetBtn = document.getElementById("forceCycleResetBtn");
+
+    const winnerNameInput = document.getElementById("winnerNameInput");
+    const giftAmountInput = document.getElementById("giftAmountInput");
+    const triggerPartyBtn = document.getElementById("triggerPartyBtn");
+
+    let currentPool = 35;
+    let cycleStart = Number(localStorage.getItem(CYCLE_RESET_KEY)) || Date.now();
+    let currentDrawn = Number(localStorage.getItem(CYCLE_MULT_KEY)) || 1;
+    let currentEvents = {
+      luckUntil: 0,
+      luckMult: 1,
+      crazyUntil: 0,
+      dangerUntil: 0,
+      christmasUntil: 0
+    };
+
+    function formatPts(n) {
+      return `${Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("es-ES")} PTS`;
+    }
+
+    function parseSeconds(inputEl, fallback = 60) {
+      const n = Number(inputEl.value);
+      return Number.isFinite(n) && n >= 5 ? Math.min(3600, Math.floor(n)) : fallback;
+    }
+
+    async function pushEventsToCloud(nextEvents, logText) {
+      currentEvents = { ...currentEvents, ...nextEvents };
+      await setDoc(
+        liveChestDocRef,
+        {
+          events: currentEvents,
+          adminForceLuck: Number(currentEvents.luckUntil) > Date.now(),
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = logText;
+    }
+
+    function updateTimer() {
+      const now = Date.now();
+      if (now - cycleStart >= CYCLE_DURATION_MS) {
+        cycleStart = now;
+        localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
+      }
+      const rem = Math.max(0, CYCLE_DURATION_MS - (now - cycleStart));
+      const sec = Math.ceil(rem / 1000);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      adminCycleTimerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      adminDrawnMultEl.textContent = `x${currentDrawn}`;
+    }
+
+    onSnapshot(liveChestDocRef, (snap) => {
+      if (!snap.exists()) return;
+      const d = snap.data() || {};
+      if (typeof d.pool === "number") {
+        currentPool = d.pool;
+        adminChestPoolEl.textContent = formatPts(currentPool);
+      }
+      if (typeof d.adminDrawnMultiplier === "number") {
+        currentDrawn = d.adminDrawnMultiplier;
+        adminDrawnMultEl.textContent = `x${currentDrawn}`;
+      }
+      if (d.events && typeof d.events === "object") {
+        currentEvents = { ...currentEvents, ...d.events };
+      }
+      if (typeof d.adminCycleResetAt === "number" && d.adminCycleResetAt > cycleStart) {
+        cycleStart = d.adminCycleResetAt;
+        localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
+      }
+    });
+
+    activateLuckEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(luckSecInput, 60);
+      const rawMult = Number(luckMultInput.value);
+      const mult =
+        Number.isFinite(rawMult) && rawMult >= 1 && rawMult <= 100
+          ? Math.floor(rawMult)
+          : 1 + Math.floor(Math.random() * 100);
+      await pushEventsToCloud(
+        { luckUntil: Date.now() + secs * 1000, luckMult: mult },
+        `🍀 Evento Luck x${mult} activado por ${secs}s.`
+      );
+    });
+
+    stopLuckEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ luckUntil: 0 }, "🍀 Evento Luck detenido.");
+    });
+
+    activateCrazyEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(crazySecInput, 60);
+      await pushEventsToCloud(
+        { crazyUntil: Date.now() + secs * 1000 },
+        `🤪 Crazy Hour activado por ${secs}s (frutas cambian a otras frutas).`
+      );
+    });
+
+    stopCrazyEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ crazyUntil: 0 }, "🤪 Crazy Hour detenido.");
+    });
+
+    activateDangerEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(dangerSecInput, 60);
+      await pushEventsToCloud(
+        { dangerUntil: Date.now() + secs * 1000 },
+        `💣 Danger activado por ${secs}s (bombas escondidas restan -10 PTS).`
+      );
+    });
+
+    stopDangerEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ dangerUntil: 0 }, "💣 Danger detenido.");
+    });
+
+    activateChristmasEventBtn.addEventListener("click", async () => {
+      const secs = parseSeconds(christmasSecInput, 90);
+      await pushEventsToCloud(
+        { christmasUntil: Date.now() + secs * 1000 },
+        `🎄❄️ Christmas activado por ${secs}s (decoración, nieve cayendo y bolas de nieve x5).`
+      );
+    });
+
+    stopChristmasEventBtn.addEventListener("click", async () => {
+      await pushEventsToCloud({ christmasUntil: 0 }, "🎄❄️ Christmas detenido.");
+    });
+
+    setChestBtn.addEventListener("click", async () => {
+      const val = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(chestAmountInput.value) || 0)));
+      await setDoc(liveChestDocRef, { pool: val, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `Cofre actualizado en línea a ${formatPts(val)}.`;
+    });
+
+    addChest100Btn.addEventListener("click", async () => {
+      const next = Math.min(MAX_CHEST_POOL, currentPool + 1000);
+      await setDoc(liveChestDocRef, { pool: next, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `Se sumaron +1.000 PTS al cofre (${formatPts(next)}).`;
+    });
+
+    resetChest5Btn.addEventListener("click", async () => {
+      await setDoc(liveChestDocRef, { pool: 5, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = "Cofre reiniciado a 5 PTS en línea.";
+    });
+
+    forceCycleResetBtn.addEventListener("click", async () => {
+      const now = Date.now();
+      const rawCustom = Number(customLuckNumInput.value);
+      const chosen =
+        Number.isFinite(rawCustom) && rawCustom >= 1 && rawCustom <= 100
+          ? Math.floor(rawCustom)
+          : 1 + Math.floor(Math.random() * 100);
+
+      cycleStart = now;
+      currentDrawn = chosen;
+      localStorage.setItem(CYCLE_RESET_KEY, String(now));
+      localStorage.setItem(CYCLE_MULT_KEY, String(chosen));
+      adminDrawnMultEl.textContent = `x${chosen}`;
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          adminCycleResetAt: now,
+          adminDrawnMultiplier: chosen,
+          updatedAt: now
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = `🎲 Sorteo enviado: salió x${chosen} (ciclo de 2 minutos reiniciado).`;
+    });
+
+    triggerPartyBtn.addEventListener("click", async () => {
+      const winnerName = (winnerNameInput.value || "Admin").trim();
+      const prize = Math.max(1, Math.floor(Number(giftAmountInput.value) || 500));
+      const eventId = `admin_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      await setDoc(
+        liveChestDocRef,
+        {
+          lastWinnerName: winnerName,
+          lastWinAmount: prize,
+          giftPts: 50,
+          eventId,
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+      adminLogEl.textContent = `🎉 Anuncio enviado para ${winnerName} (+${prize.toLocaleString("es-ES")} PTS y +50 PTS a todos).`;
+    });
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

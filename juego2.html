@@ -32,6 +32,42 @@
       justify-content: center;
       padding: 8px;
       overflow-x: hidden;
+      transition: background 0.5s ease;
+    }
+
+    body.event-christmas-theme {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(239, 68, 68, 0.32), transparent 45%),
+        linear-gradient(165deg, #0b3b24 0%, #14532d 42%, #7f1d1d 82%, #1e3a8a 100%);
+    }
+
+    .snowfall-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+      display: none;
+    }
+
+    body.event-christmas-theme .snowfall-layer {
+      display: block;
+    }
+
+    .snowflake-flake {
+      position: absolute;
+      top: -24px;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      animation: snowFall linear infinite;
+      opacity: 0.9;
+    }
+
+    @keyframes snowFall {
+      to {
+        transform: translateY(106dvh) translateX(22px) rotate(360deg);
+      }
     }
 
     .blocked-screen {
@@ -83,6 +119,8 @@
       grid-template-columns: minmax(0, 1.55fr) minmax(275px, 0.85fr);
       gap: 12px;
       align-items: start;
+      position: relative;
+      z-index: 2;
     }
 
     .side-column {
@@ -101,6 +139,12 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    body.event-christmas-theme .chest-card,
+    body.event-christmas-theme .leaderboard-card {
+      background: linear-gradient(180deg, rgba(16, 48, 32, 0.94) 0%, rgba(36, 12, 18, 0.96) 100%);
+      border-color: rgba(248, 113, 113, 0.65);
     }
 
     .chest-header {
@@ -191,9 +235,9 @@
       font-size: 0.65rem;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(250, 204, 21, 0.16);
-      border: 1px solid #fde047;
-      color: #fef08a;
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid #4ade80;
+      color: #86efac;
       font-weight: 800;
       display: none;
     }
@@ -276,6 +320,25 @@
       flex-direction: column;
       gap: 9px;
       overflow: hidden;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    body.event-christmas-theme .slot-machine-shell {
+      background:
+        linear-gradient(180deg, rgba(20, 83, 45, 0.85) 0%, rgba(127, 29, 29, 0.85) 70%, rgba(15, 23, 42, 0.95) 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 28px rgba(239, 68, 68, 0.35), 0 22px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .slot-machine-shell.danger-shake {
+      animation: dangerShake 0.42s ease-in-out 2;
+      border-color: #ef4444 !important;
+    }
+
+    @keyframes dangerShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px) rotate(-0.6deg); }
+      75% { transform: translateX(7px) rotate(0.6deg); }
     }
 
     .slot-machine-shell.win-pulse {
@@ -375,6 +438,18 @@
       text-shadow: 0 4px 18px rgba(74, 222, 128, 0.7);
     }
 
+    .jackpot-gift {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #4ade80;
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: inline-block;
+    }
+
     .confetti-piece {
       position: absolute;
       top: -18px;
@@ -439,20 +514,70 @@
       border: 1px solid rgba(255, 224, 130, 0.25);
     }
 
-    .risk-trigger-btn {
-      padding: 8px 11px;
-      border-radius: 10px;
+    .luck-counter-box {
+      width: 132px;
+      height: 54px;
+      border-radius: 12px;
       border: 2px solid #fde047;
-      background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
-      color: #fffbeb;
-      font-weight: 900;
-      font-size: 0.8rem;
+      background: linear-gradient(180deg, #0f2419 0%, #07130d 100%);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.5), inset 0 0 12px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
+      position: relative;
       cursor: pointer;
     }
 
-    .risk-trigger-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
+    .luck-counter-box::before,
+    .luck-counter-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 12px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .luck-counter-box::before {
+      top: 0;
+      background: linear-gradient(180deg, rgba(7, 19, 13, 0.92), transparent);
+    }
+
+    .luck-counter-box::after {
+      bottom: 0;
+      background: linear-gradient(0deg, rgba(7, 19, 13, 0.92), transparent);
+    }
+
+    .luck-counter-box.drawing-now {
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.95);
+    }
+
+    .luck-counter-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .luck-counter-row {
+      height: 27px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: rgba(134, 239, 172, 0.65);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .luck-counter-row.is-selected {
+      color: #4ade80;
+      font-size: 0.95rem;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.85);
     }
 
     .cabinet-frame {
@@ -464,6 +589,10 @@
         0 10px 24px rgba(0, 0, 0, 0.5);
     }
 
+    body.event-christmas-theme .cabinet-frame {
+      background: linear-gradient(180deg, #ffffff 0%, #ef4444 22%, #166534 55%, #ef4444 85%, #ffffff 100%);
+    }
+
     .cabinet-inner {
       background: linear-gradient(180deg, #3a1a07 0%, #241004 100%);
       border-radius: 15px;
@@ -473,31 +602,75 @@
       gap: 7px;
     }
 
-    .multiplier-ladder {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 5px;
-      padding: 2px 14px;
+    .ladder-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fde68a;
+      flex-wrap: wrap;
     }
 
-    .mult-step {
-      text-align: center;
-      font-size: 1rem;
+    .active-luck-badge {
+      background: rgba(74, 222, 128, 0.16);
+      border: 1px solid #4ade80;
+      color: #86efac;
+      padding: 2px 9px;
+      border-radius: 999px;
       font-weight: 900;
-      padding: 3px 4px;
-      border-radius: 8px;
-      color: rgba(255, 240, 190, 0.55);
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 200, 90, 0.14);
-      transition: transform 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      font-variant-numeric: tabular-nums;
     }
 
-    .mult-step.active {
+    .cycle-timer-badge {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fde047;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .all-numbers-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 8px;
+      background: rgba(0, 0, 0, 0.34);
+      border-radius: 10px;
+      border: 1px solid rgba(253, 224, 71, 0.2);
+      scrollbar-width: none;
+    }
+
+    .all-numbers-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .num-chip {
+      flex: 0 0 auto;
+      min-width: 42px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 3px 6px;
+      border-radius: 7px;
+      color: rgba(255, 240, 190, 0.58);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 200, 90, 0.14);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .num-chip.active {
       color: #fffbeb;
-      background: radial-gradient(circle, rgba(251, 191, 36, 0.6) 0%, rgba(180, 83, 9, 0.38) 100%);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.72) 0%, rgba(180, 83, 9, 0.5) 100%);
       border-color: #fde047;
-      box-shadow: 0 0 16px rgba(250, 204, 21, 0.9);
-      transform: scale(1.06);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+      transform: scale(1.08);
     }
 
     .reels-board {
@@ -510,6 +683,11 @@
       padding: 8px;
       border: 2px solid #c98d32;
       box-shadow: inset 0 5px 14px rgba(68, 34, 6, 0.45);
+    }
+
+    body.event-christmas-theme .reels-board {
+      background: linear-gradient(180deg, #ecfdf5 0%, #fef2f2 55%, #dbeafe 100%);
+      border-color: #dc2626;
     }
 
     .reel-col {
@@ -541,6 +719,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      cursor: pointer;
     }
 
     .symbol-cell svg {
@@ -548,6 +727,44 @@
       height: 62px;
       filter: drop-shadow(0 4px 4px rgba(45, 20, 4, 0.35));
       transition: transform 0.22s ease, filter 0.22s ease;
+    }
+
+    .cell-overlay-tag {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.15;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .cell-overlay-tag.bomb-tag {
+      background: rgba(220, 38, 38, 0.92);
+      color: #ffffff;
+      border: 1px solid #fecaca;
+      animation: bombPulse 0.6s ease infinite alternate;
+    }
+
+    .cell-overlay-tag.snowball-tag {
+      background: rgba(2, 132, 199, 0.92);
+      color: #ffffff;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.9);
+    }
+
+    .cell-overlay-tag.crazy-tag {
+      background: rgba(147, 51, 234, 0.92);
+      color: #fde047;
+      border: 1px solid #f0abfc;
+    }
+
+    @keyframes bombPulse {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.12); }
     }
 
     .symbol-cell.win-highlight {
@@ -707,6 +924,63 @@
       text-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
     }
 
+    /* Barra inferior de eventos con emojis y duración */
+    .events-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(12, 4, 20, 0.72);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      min-height: 36px;
+    }
+
+    .event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .event-pill.ev-luck {
+      background: rgba(22, 163, 74, 0.25);
+      border-color: #4ade80;
+      color: #86efac;
+    }
+
+    .event-pill.ev-crazy {
+      background: rgba(147, 51, 234, 0.3);
+      border-color: #e879f9;
+      color: #f5d0fe;
+    }
+
+    .event-pill.ev-danger {
+      background: rgba(220, 38, 38, 0.3);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .event-pill.ev-christmas {
+      background: rgba(2, 132, 199, 0.28);
+      border-color: #7dd3fc;
+      color: #e0f2fe;
+    }
+
+    .events-empty-note {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
     .info-overlay {
       position: fixed;
       inset: 0;
@@ -764,71 +1038,6 @@
       gap: 6px;
       font-size: 0.84rem;
       color: #f3e8ff;
-    }
-
-    .wheel-stage {
-      position: relative;
-      width: 224px;
-      height: 224px;
-      margin: 2px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .wheel-pointer {
-      position: absolute;
-      top: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 22px solid #fde047;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
-      z-index: 5;
-    }
-
-    .wheel-svg {
-      width: 208px;
-      height: 208px;
-      border-radius: 999px;
-      border: 4px solid #f5b935;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
-      transform: rotate(0deg);
-      transition: transform 1.55s cubic-bezier(0.14, 0.85, 0.22, 1);
-    }
-
-    .wheel-center-cap {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      background: radial-gradient(circle, #fde047 0%, #b45309 100%);
-      border: 2px solid #fffbeb;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
-      z-index: 4;
-    }
-
-    .risk-box {
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .risk-wheel-display {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #fde047;
-      padding: 8px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px dashed #f5b935;
     }
 
     .modal-actions {
@@ -907,24 +1116,28 @@
       }
 
       .banner-callout {
-        min-width: 140px;
+        min-width: 130px;
         font-size: 0.74rem;
         padding: 5px 7px;
       }
 
-      .risk-trigger-btn {
-        padding: 6px 9px;
+      .luck-counter-box {
+        width: 116px;
+        height: 48px;
+      }
+
+      .luck-counter-row {
+        height: 24px;
         font-size: 0.74rem;
       }
 
-      .multiplier-ladder {
-        padding: 0 2px;
-        gap: 3px;
+      .luck-counter-row.is-selected {
+        font-size: 0.84rem;
       }
 
-      .mult-step {
-        font-size: 0.78rem;
-        padding: 2px 2px;
+      .ladder-header-bar {
+        padding: 0 4px;
+        font-size: 0.68rem;
       }
 
       .reels-board {
@@ -992,20 +1205,12 @@
       .win-choice-actions {
         grid-template-columns: 1fr;
       }
-
-      .wheel-stage {
-        width: 196px;
-        height: 196px;
-      }
-
-      .wheel-svg {
-        width: 182px;
-        height: 182px;
-      }
     }
   </style>
 </head>
 <body>
+  <div class="snowfall-layer" id="snowfallLayer"></div>
+
   <section class="blocked-screen" id="blockedScreen">
     <h2>ACCESO RESTRINGIDO</h2>
     <p>Ingrese a minijuego para jugar este juego</p>
@@ -1014,10 +1219,11 @@
 
   <div class="jackpot-banner" id="jackpotBanner">
     <div class="jackpot-box">
-      <div class="jackpot-kicker">🎉 ¡FIESTA DEL COFRE! 🎉</div>
+      <div class="jackpot-kicker">🎉 ¡FELICIDADES A TODOS! 🎉</div>
       <div class="jackpot-heading" id="jackpotHeading">¡COFRE GANADO!</div>
       <div class="jackpot-winner" id="jackpotWinner">Ganador: Usuario</div>
       <div class="jackpot-amount" id="jackpotAmount">+0 PTS</div>
+      <div class="jackpot-gift" id="jackpotGift">🎁 ¡Anuncio de premio: +50 PTS para todos!</div>
     </div>
   </div>
 
@@ -1029,21 +1235,23 @@
           <span class="bw-mult">1.000.000</span>
         </div>
         <div class="banner-callout" id="bannerCallout">
-          Guardado local • Apuesta 5–90 o MÁX • 5 líneas
+          Cofre en tiempo real • +50 PTS para todos al ganar cofre
         </div>
-        <button type="button" class="risk-trigger-btn" id="riskBtn" disabled>🎡 RULETA</button>
+
+        <div class="luck-counter-box" id="luckCounterBox" title="Sorteo de suerte x1 hasta x100 cada 2 minutos">
+          <div class="luck-counter-track" id="luckCounterTrack"></div>
+        </div>
       </div>
 
       <div class="cabinet-frame">
         <div class="cabinet-inner">
-          <div class="multiplier-ladder" id="multiplierLadder">
-            <div class="mult-step active" data-mult="1">x1</div>
-            <div class="mult-step" data-mult="3">x3</div>
-            <div class="mult-step" data-mult="5">x5</div>
-            <div class="mult-step" data-mult="10">x10</div>
-            <div class="mult-step" data-mult="15">x15</div>
-            <div class="mult-step" data-mult="25">x25</div>
+          <div class="ladder-header-bar">
+            <span>SORTEO SUERTE X1 AL X100</span>
+            <span class="active-luck-badge" id="activeLuckMultiplierBadge">🍀 SUERTE SORTEADA: x1</span>
+            <span class="cycle-timer-badge" id="cycleTimerBadge">Sorteo en: 02:00</span>
           </div>
+
+          <div class="all-numbers-strip" id="allNumbersStrip"></div>
 
           <div class="reels-board" id="reelsBoard">
             <div class="reel-col" data-reel="0"><div class="reel-strip"></div></div>
@@ -1100,6 +1308,11 @@
       </div>
 
       <div class="status-toast" id="statusToast"></div>
+
+      <!-- Barra inferior de eventos activos con emojis y duración -->
+      <div class="events-bottom-bar" id="eventsBottomBar">
+        <span class="events-empty-note">Sin eventos especiales activos (administrar en minijuegoadmin.html)</span>
+      </div>
     </main>
 
     <aside class="side-column">
@@ -1107,9 +1320,9 @@
         <div class="chest-header">
           <span class="chest-title">
             <span class="chest-icon" id="chestIcon">🧰</span>
-            <span>COFRE ACUMULADO</span>
+            <span>COFRE EN VIVO</span>
           </span>
-          <span class="luck-pill" id="luckBadge">BUENA RACHA</span>
+          <span class="luck-pill" id="luckBadge">🍀 SUERTE</span>
         </div>
 
         <div class="chest-pool-box">
@@ -1117,10 +1330,10 @@
           <span class="chest-pool-amount" id="chestPoolVal">35 PTS</span>
         </div>
 
-        <div class="chest-rule-note">Bots apuestan casi siempre 30–40 PTS • 5 Cofres = Cofre.</div>
+        <div class="chest-rule-note">Al ganar el cofre: aviso a todos + <strong>+50 PTS</strong> de regalo.</div>
 
         <div class="activity-ticker" id="activityTicker">
-          👤 Jugadores locales listos para girar...
+          🔴 Conectando cofre en línea...
         </div>
       </section>
 
@@ -1140,14 +1353,14 @@
       <div class="win-choice-amount" id="winChoiceAmount">+0 PTS</div>
       <div class="win-choice-actions">
         <button type="button" class="btn-green" id="collectWinBtn">RECOGER</button>
-        <button type="button" class="btn-gold" id="multiplyWheelBtn">MULTIPLICAR EN LA RULETA</button>
+        <button type="button" class="btn-gold" id="keepSpinningBtn">SEGUIR GIRANDO</button>
       </div>
     </div>
   </div>
 
   <div class="info-overlay" id="paytableModal">
     <div class="info-card">
-      <h3>Tabla de Pagos (Base por 5 PTS • Escala con tu apuesta)</h3>
+      <h3>Tabla de Pagos y Eventos</h3>
       <div class="info-list" id="paytableContent"></div>
       <div class="modal-actions">
         <button type="button" class="btn-gold" id="closePaytableBtn">Cerrar</button>
@@ -1155,34 +1368,22 @@
     </div>
   </div>
 
-  <div class="info-overlay" id="riskModal">
-    <div class="info-card">
-      <h3 id="riskTitle">Ruleta — Nivel 1</h3>
-      <div class="wheel-stage">
-        <div class="wheel-pointer"></div>
-        <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 220 220"></svg>
-        <div class="wheel-center-cap"></div>
-      </div>
-      <div class="risk-box">
-        <div>Puntos en la ruleta: <strong id="riskCurrentPoints">0 PTS</strong></div>
-        <div class="risk-wheel-display" id="riskSectorText">Listo para girar</div>
-        <div id="riskMsg" style="font-size:0.8rem;color:#fca5a5;"></div>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-gold" id="riskSpinBtn">Girar Ruleta</button>
-        <button type="button" class="btn-green" id="riskCollectBtn">RECOGER</button>
-      </div>
-    </div>
-  </div>
-
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      updateDoc,
+      onSnapshot,
+      runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const blockedScreen = document.getElementById("blockedScreen");
     const gameLayoutEl = document.getElementById("gameLayout");
     const slotAppEl = document.getElementById("slotApp");
+    const snowfallLayerEl = document.getElementById("snowfallLayer");
 
     const params = new URLSearchParams(window.location.search);
     const launchedFromMinijuego =
@@ -1210,15 +1411,25 @@
 
       const LUCKY_ACCOUNT_EMAIL = "delrosarioandy63@gmail.com";
       const LOCAL_POINTS_KEY = "hub_minijuegos_local_points_v2";
+      const LOCAL_NET_DELTA_KEY = "hub_minijuegos_player_net_delta_v1";
       const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v3";
       const CHEST_STORAGE_KEY = "hub_minijuegos_chest_pool_v1";
+      const LAST_CELEBRATION_KEY = "hub_minijuegos_last_chest_event_v1";
+      const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
+      const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
+      const CYCLE_DURATION_MS = 2 * 60 * 1000;
       const DEFAULT_TEST_POINTS = 35;
       const DEFAULT_CHEST_POOL = 35;
       const MAX_CHEST_POOL = 1000000;
+      const CHEST_ANNOUNCEMENT_GIFT_PTS = 50;
+      const DANGER_BOMB_PENALTY = 10;
+      const CHRISTMAS_SNOWBALL_MULT = 5;
       const BASE_PAYTABLE_BET = 5;
-      const MULTIPLIERS = [1, 3, 5, 10, 15, 25];
+      const MULTIPLIERS = Array.from({ length: 100 }, (_, idx) => idx + 1);
       const COLS = 5;
       const ROWS = 3;
+
+      const liveChestDocRef = doc(db, "artifacts", "poor-point", "public", "juego2_chest");
 
       function readParentPoints() {
         try {
@@ -1245,6 +1456,26 @@
         return null;
       }
 
+      function loadSavedNetDelta() {
+        try {
+          const raw = sessionStorage.getItem(LOCAL_NET_DELTA_KEY) ?? localStorage.getItem(LOCAL_NET_DELTA_KEY);
+          const n = Number(raw);
+          return Number.isFinite(n) ? Math.trunc(n) : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveNetDelta(val) {
+        const clamped = Math.trunc(Number(val) || 0);
+        try {
+          sessionStorage.setItem(LOCAL_NET_DELTA_KEY, String(clamped));
+          localStorage.setItem(LOCAL_NET_DELTA_KEY, String(clamped));
+        } catch {
+          // ignorar error de almacenamiento
+        }
+      }
+
       const PAYLINES = [
         [1, 1, 1, 1, 1],
         [0, 0, 0, 0, 0],
@@ -1257,6 +1488,7 @@
         {
           id: "diamond",
           name: "DIAMANTE MAYOR",
+          isFruit: false,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1270,6 +1502,7 @@
         {
           id: "chest",
           name: "COFRE (5 en línea = Cofre)",
+          isFruit: false,
           isWild: false,
           isScatter: false,
           isChest: true,
@@ -1283,6 +1516,7 @@
         {
           id: "wild",
           name: "WILD (Campana)",
+          isFruit: false,
           isWild: true,
           isScatter: false,
           isChest: false,
@@ -1296,6 +1530,7 @@
         {
           id: "scatter",
           name: "SCATTER (Estrella)",
+          isFruit: false,
           isWild: false,
           isScatter: true,
           isChest: false,
@@ -1309,6 +1544,7 @@
         {
           id: "seven",
           name: "7 Dorado",
+          isFruit: false,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1322,6 +1558,7 @@
         {
           id: "pineapple",
           name: "Piña",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1335,6 +1572,7 @@
         {
           id: "strawberry",
           name: "Fresa",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1348,6 +1586,7 @@
         {
           id: "cherry",
           name: "Cereza",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1361,6 +1600,7 @@
         {
           id: "raspberry",
           name: "Frambuesa",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1374,6 +1614,7 @@
         {
           id: "banana",
           name: "Plátano",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1387,6 +1628,7 @@
         {
           id: "grape",
           name: "Uva",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1400,6 +1642,7 @@
         {
           id: "watermelon",
           name: "Sandía",
+          isFruit: true,
           isWild: false,
           isScatter: false,
           isChest: false,
@@ -1411,6 +1654,8 @@
           svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="22" ry="16" fill="#22c55e" stroke="#14532d" stroke-width="2"/><path d="M16 24 Q20 34 16 44 M26 19 Q30 34 26 49 M38 19 Q42 34 38 49 M48 24 Q44 34 48 44" stroke="#15803d" stroke-width="3.5" fill="none"/><path d="M29 18 Q32 10 38 12" stroke="#16a34a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
         }
       ];
+
+      const FRUIT_SYMBOLS = SYMBOLS.filter((s) => s.isFruit);
 
       const BOT_FIRST_NAMES = [
         "Mateo", "Valen", "Diego", "Sofi", "Lucas", "Camila", "Nico", "Vale",
@@ -1442,33 +1687,54 @@
         return `Jugador_${Math.floor(1000 + Math.random() * 9000)}`;
       }
 
-      const WHEEL_1_SECTORS = [
-        { id: "none", label: "Nada", type: "none", weight: 76, color: "#4b5563" },
-        { id: "x2", label: "x2", type: "mult", mult: 2, weight: 14, color: "#1d4ed8" },
-        { id: "x4", label: "x4", type: "mult", mult: 4, weight: 5, color: "#7e22ce" },
-        { id: "x6", label: "x6", type: "mult", mult: 6, weight: 3, color: "#be123c" },
-        { id: "x8", label: "x8", type: "mult", mult: 8, weight: 1.5, color: "#b45309" },
-        { id: "next", label: "➔ Siguiente", type: "next", weight: 0.5, color: "#15803d" }
-      ];
-
-      const WHEEL_2_SECTORS = [
-        { id: "none", label: "Nada", type: "none", weight: 82, color: "#4b5563" },
-        { id: "x10", label: "X10", type: "mult", mult: 10, weight: 12, color: "#1d4ed8" },
-        { id: "x15", label: "x15", type: "mult", mult: 15, weight: 4.5, color: "#7e22ce" },
-        { id: "x20", label: "x20", type: "mult", mult: 20, weight: 1.5, color: "#be123c" }
-      ];
-
       const initialParentPts = readParentPoints();
+      const localInitialRaw = localStorage.getItem(LOCAL_POINTS_KEY);
+      const hasLocalInitial = localInitialRaw !== null && Number.isFinite(Number(localInitialRaw));
+      const localInitialPts = hasLocalInitial ? Math.max(0, Math.floor(Number(localInitialRaw))) : null;
+
       let userMode = "loading";
       let googleUid = "";
       let userEmail = "";
       let isLuckyAccount = false;
-      let points = initialParentPts !== null ? initialParentPts : DEFAULT_TEST_POINTS;
+      let tempLuckyBoost = false;
+      let points =
+        initialParentPts !== null && initialParentPts > 0
+          ? initialParentPts
+          : localInitialPts !== null
+          ? localInitialPts
+          : initialParentPts !== null
+          ? initialParentPts
+          : DEFAULT_TEST_POINTS;
       let lastSyncedFirestorePoints = null;
+      let lastFirestoreSyncAt = 0;
       let selectedBetOption = "5";
-      let playerNetDelta = 0;
+      let playerNetDelta = loadSavedNetDelta();
       let chestPool = DEFAULT_CHEST_POOL;
-      let multIndex = 0;
+      let chestOnlineReady = false;
+
+      let drawnLuckMultiplier = loadSavedDrawnMultiplier();
+      let cycleStartMs = loadCycleStartMs();
+      let isDrawingRandomMultiplier = false;
+      let reelScanValue = drawnLuckMultiplier;
+      let reelScanDir = 1;
+
+      // Eventos configurados desde minijuegoadmin.html
+      let eventState = {
+        luckUntil: 0,
+        luckMult: 1,
+        crazyUntil: 0,
+        dangerUntil: 0,
+        christmasUntil: 0
+      };
+
+      // Efectos por celda en la grilla actual [col][row]
+      let cellEffects = Array.from({ length: COLS }, () => [null, null, null]);
+      let currentGrid = Array.from({ length: COLS }, () => [
+        randomWeightedSymbol(),
+        randomWeightedSymbol(),
+        randomWeightedSymbol()
+      ]);
+
       let lastWinPoints = 0;
       let pendingWinPoints = 0;
       let isSpinning = false;
@@ -1480,12 +1746,78 @@
       let bgmStep = 0;
 
       let winChoiceOpen = false;
-      let riskActive = false;
-      let riskWheelNum = 1;
-      let riskPoints = 0;
-      let riskSpinning = false;
-      let currentWheelDeg = 0;
       let jackpotTimer = null;
+
+      function isLuckEventActive(now = Date.now()) {
+        return Number(eventState.luckUntil) > now;
+      }
+
+      function isCrazyHourActive(now = Date.now()) {
+        return Number(eventState.crazyUntil) > now;
+      }
+
+      function isDangerEventActive(now = Date.now()) {
+        return Number(eventState.dangerUntil) > now;
+      }
+
+      function isChristmasEventActive(now = Date.now()) {
+        return Number(eventState.christmasUntil) > now;
+      }
+
+      function isLuckActive() {
+        return Boolean(isLuckyAccount || tempLuckyBoost || isLuckEventActive());
+      }
+
+      function pickRandom1To100() {
+        const roll = Math.random();
+        if (roll < 0.45) return 1 + Math.floor(Math.random() * 15);
+        if (roll < 0.78) return 16 + Math.floor(Math.random() * 35);
+        if (roll < 0.94) return 51 + Math.floor(Math.random() * 30);
+        return 81 + Math.floor(Math.random() * 20);
+      }
+
+      function loadSavedDrawnMultiplier() {
+        try {
+          const raw = Number(localStorage.getItem(CYCLE_MULT_KEY));
+          if (Number.isFinite(raw) && raw >= 1 && raw <= 100) {
+            return Math.floor(raw);
+          }
+        } catch {
+          // ignorar
+        }
+        return 1;
+      }
+
+      function loadCycleStartMs() {
+        try {
+          const raw = Number(localStorage.getItem(CYCLE_RESET_KEY));
+          if (Number.isFinite(raw) && raw > 0 && Date.now() - raw < CYCLE_DURATION_MS) {
+            return raw;
+          }
+        } catch {
+          // ignorar
+        }
+        const now = Date.now();
+        localStorage.setItem(CYCLE_RESET_KEY, String(now));
+        return now;
+      }
+
+      function formatCycleCountdown(remainingMs) {
+        const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function formatShortDuration(remainingMs) {
+        const totalSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        if (totalSec >= 60) {
+          const m = Math.floor(totalSec / 60);
+          const s = totalSec % 60;
+          return `${m}m ${String(s).padStart(2, "0")}s`;
+        }
+        return `${totalSec}s`;
+      }
 
       function formatPts(val) {
         return `${Math.max(0, Math.floor(Number(val) || 0)).toLocaleString("es-ES")} PTS`;
@@ -1541,7 +1873,12 @@
 
       let simulatedPlayers = loadLocalBots();
 
-      const ladderSteps = Array.from(document.querySelectorAll("#multiplierLadder .mult-step"));
+      const luckCounterBoxEl = document.getElementById("luckCounterBox");
+      const luckCounterTrackEl = document.getElementById("luckCounterTrack");
+      const activeLuckMultiplierBadgeEl = document.getElementById("activeLuckMultiplierBadge");
+      const cycleTimerBadgeEl = document.getElementById("cycleTimerBadge");
+      const allNumbersStripEl = document.getElementById("allNumbersStrip");
+      const eventsBottomBarEl = document.getElementById("eventsBottomBar");
       const reelCols = Array.from(document.querySelectorAll("#reelsBoard .reel-col"));
       const betSelectEl = document.getElementById("betSelect");
       const costValEl = document.getElementById("costVal");
@@ -1554,7 +1891,6 @@
       const turboBtn = document.getElementById("turboBtn");
       const soundBtn = document.getElementById("soundBtn");
       const paytableBtn = document.getElementById("paytableBtn");
-      const riskBtn = document.getElementById("riskBtn");
 
       const chestPoolValEl = document.getElementById("chestPoolVal");
       const chestIconEl = document.getElementById("chestIcon");
@@ -1566,24 +1902,16 @@
       const jackpotHeadingEl = document.getElementById("jackpotHeading");
       const jackpotWinnerEl = document.getElementById("jackpotWinner");
       const jackpotAmountEl = document.getElementById("jackpotAmount");
+      const jackpotGiftEl = document.getElementById("jackpotGift");
 
       const winChoiceModal = document.getElementById("winChoiceModal");
       const winChoiceAmountEl = document.getElementById("winChoiceAmount");
       const collectWinBtn = document.getElementById("collectWinBtn");
-      const multiplyWheelBtn = document.getElementById("multiplyWheelBtn");
+      const keepSpinningBtn = document.getElementById("keepSpinningBtn");
 
       const paytableModal = document.getElementById("paytableModal");
       const paytableContent = document.getElementById("paytableContent");
       const closePaytableBtn = document.getElementById("closePaytableBtn");
-
-      const riskModal = document.getElementById("riskModal");
-      const riskTitleEl = document.getElementById("riskTitle");
-      const wheelSvgEl = document.getElementById("wheelSvg");
-      const riskCurrentPointsEl = document.getElementById("riskCurrentPoints");
-      const riskSectorTextEl = document.getElementById("riskSectorText");
-      const riskMsgEl = document.getElementById("riskMsg");
-      const riskSpinBtn = document.getElementById("riskSpinBtn");
-      const riskCollectBtn = document.getElementById("riskCollectBtn");
 
       const BGM_MELODY = [
         261.63, 329.63, 392.00, 523.25,
@@ -1664,8 +1992,18 @@
       }
 
       function sfxMultiplierUp(mult) {
-        playTone(390 + mult * 14, 0.14, "sine", 0.08, 0);
-        playTone(580 + mult * 16, 0.16, "sine", 0.08, 0.08);
+        playTone(390 + Math.min(400, mult * 5), 0.14, "sine", 0.08, 0);
+        playTone(580 + Math.min(500, mult * 6), 0.16, "sine", 0.08, 0.08);
+      }
+
+      function sfxBombExplosion() {
+        playTone(135, 0.24, "sawtooth", 0.13, 0);
+        playTone(75, 0.32, "square", 0.11, 0.06);
+      }
+
+      function sfxSnowballHit() {
+        playTone(880, 0.14, "sine", 0.09, 0);
+        playTone(1174.66, 0.18, "triangle", 0.09, 0.07);
       }
 
       function sfxBigWin() {
@@ -1679,11 +2017,6 @@
           playTone(n, 0.28, "sawtooth", 0.085, idx * 0.075);
           playTone(n * 0.5, 0.32, "triangle", 0.1, idx * 0.075);
         });
-      }
-
-      function sfxLose() {
-        playTone(230, 0.18, "sawtooth", 0.06, 0);
-        playTone(150, 0.24, "sawtooth", 0.06, 0.12);
       }
 
       function spawnConfettiBurst(count = 52) {
@@ -1702,12 +2035,69 @@
         }
       }
 
-      function triggerPartyAnimation(amount, winnerLabel, titleText = "¡COFRE GANADO!") {
+      function buildSnowfallParticles() {
+        const chars = ["❄️", "❅", "✦"];
+        snowfallLayerEl.innerHTML = Array.from({ length: 34 }, (_, idx) => {
+          const left = (idx * 3.1 + Math.random() * 2) % 100;
+          const dur = 4.5 + Math.random() * 5.5;
+          const delay = Math.random() * 4;
+          const size = 0.85 + Math.random() * 0.75;
+          const glyph = chars[idx % chars.length];
+          return `<span class="snowflake-flake" style="left:${left}%;animation-duration:${dur}s;animation-delay:-${delay}s;font-size:${size}rem;">${glyph}</span>`;
+        }).join("");
+      }
+
+      function syncChristmasVisualTheme() {
+        const active = isChristmasEventActive();
+        document.body.classList.toggle("event-christmas-theme", active);
+        if (active && !snowfallLayerEl.children.length) {
+          buildSnowfallParticles();
+        }
+      }
+
+      function renderBottomEventsBar() {
+        const now = Date.now();
+        const pills = [];
+
+        if (isLuckEventActive(now)) {
+          const rem = formatShortDuration(eventState.luckUntil - now);
+          pills.push(`<span class="event-pill ev-luck">🍀 Luck x${eventState.luckMult} • ${rem}</span>`);
+        }
+        if (isCrazyHourActive(now)) {
+          const rem = formatShortDuration(eventState.crazyUntil - now);
+          pills.push(`<span class="event-pill ev-crazy">🤪 Crazy Hour • ${rem}</span>`);
+        }
+        if (isDangerEventActive(now)) {
+          const rem = formatShortDuration(eventState.dangerUntil - now);
+          pills.push(`<span class="event-pill ev-danger">💣 Danger (-10) • ${rem}</span>`);
+        }
+        if (isChristmasEventActive(now)) {
+          const rem = formatShortDuration(eventState.christmasUntil - now);
+          pills.push(`<span class="event-pill ev-christmas">🎄❄️ Christmas (x5) • ${rem}</span>`);
+        }
+
+        if (pills.length === 0) {
+          eventsBottomBarEl.innerHTML = `<span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger (-10) • 🎄❄️ Christmas (x5) — Actívalos en admin</span>`;
+        } else {
+          eventsBottomBarEl.innerHTML = pills.join("");
+        }
+
+        syncChristmasVisualTheme();
+      }
+
+      function triggerPartyAnimation(
+        amount,
+        winnerLabel,
+        titleText = "¡COFRE GANADO!",
+        giftText = `🎁 ¡Anuncio de premio: +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS para todos!`
+      ) {
         sfxPartyChestCelebration();
         slotAppEl.classList.add("jackpot-active");
         jackpotHeadingEl.textContent = titleText;
         jackpotWinnerEl.textContent = winnerLabel;
         jackpotAmountEl.textContent = `+${amount.toLocaleString("es-ES")} PTS`;
+        jackpotGiftEl.textContent = giftText;
+        jackpotGiftEl.style.display = giftText ? "inline-block" : "none";
         spawnConfettiBurst(54);
         jackpotBannerEl.classList.add("show");
 
@@ -1715,7 +2105,7 @@
         jackpotTimer = setTimeout(() => {
           jackpotBannerEl.classList.remove("show");
           slotAppEl.classList.remove("jackpot-active");
-        }, 2600);
+        }, 2800);
       }
 
       function pulseChest() {
@@ -1724,31 +2114,373 @@
         chestIconEl.classList.add("chest-pop");
       }
 
-      function loadChestPool() {
+      function setChestPoolUi(nextPool) {
+        chestPool = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(nextPool) || 0)));
+        localStorage.setItem(CHEST_STORAGE_KEY, String(chestPool));
+        chestPoolValEl.textContent = formatPts(chestPool);
+        pulseChest();
+      }
+
+      function loadInitialChestPool() {
         const raw = localStorage.getItem(CHEST_STORAGE_KEY);
         const parsed = raw === null ? DEFAULT_CHEST_POOL : Number(raw);
-        chestPool = Number.isFinite(parsed) && parsed >= 0
-          ? Math.min(MAX_CHEST_POOL, Math.floor(parsed))
-          : DEFAULT_CHEST_POOL;
-        chestPoolValEl.textContent = formatPts(chestPool);
+        setChestPoolUi(Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_CHEST_POOL);
       }
 
-      function addPointsToChest(spentPts) {
+      function savePointsLocally(nextPts) {
+        const clamped = Math.max(0, Math.floor(nextPts));
+        points = clamped;
+        localStorage.setItem(LOCAL_POINTS_KEY, String(clamped));
+        syncMetersUi();
+      }
+
+      async function syncPointsToFirestoreIfNeeded(force = false) {
+        if (userMode !== "google" || !googleUid) return;
+        const clamped = Math.max(0, Math.floor(points));
+        const now = Date.now();
+        if (!force) {
+          if (lastSyncedFirestorePoints === clamped) return;
+          if (now - lastFirestoreSyncAt < 1500) return;
+        }
+        lastFirestoreSyncAt = now;
+        try {
+          const userDocRef = doc(db, "artifacts", "poor-point", "users", googleUid);
+          await updateDoc(userDocRef, { points: clamped });
+          lastSyncedFirestorePoints = clamped;
+        } catch {
+          // los puntos ya están seguros en el almacenamiento local del teléfono
+        }
+      }
+
+      function grantAnnouncementGiftToPlayer(winnerName) {
+        savePointsLocally(points + CHEST_ANNOUNCEMENT_GIFT_PTS);
+        playerNetDelta += CHEST_ANNOUNCEMENT_GIFT_PTS;
+        saveNetDelta(playerNetDelta);
+        statusToastEl.textContent = `🎁 ¡Felicidades a ${winnerName}! Recibiste +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS por el anuncio.`;
+        syncPointsToFirestoreIfNeeded(true);
+      }
+
+      async function addPointsToChestOnline(spentPts, actorName = "Jugador") {
         const add = Math.max(0, Math.floor(spentPts));
-        chestPool = Math.min(MAX_CHEST_POOL, chestPool + add);
-        localStorage.setItem(CHEST_STORAGE_KEY, String(chestPool));
-        chestPoolValEl.textContent = formatPts(chestPool);
-        pulseChest();
+        if (add <= 0) return;
+
+        setChestPoolUi(chestPool + add);
+
+        try {
+          const updatedPool = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(liveChestDocRef);
+            const currentOnline =
+              snap.exists() && typeof snap.data()?.pool === "number" && Number.isFinite(snap.data().pool)
+                ? Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(snap.data().pool)))
+                : chestPool;
+
+            const nextVal = Math.min(MAX_CHEST_POOL, currentOnline + add);
+            tx.set(
+              liveChestDocRef,
+              {
+                pool: nextVal,
+                lastActor: actorName,
+                lastAdd: add,
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+            return nextVal;
+          });
+
+          chestOnlineReady = true;
+          setChestPoolUi(updatedPool);
+        } catch (err) {
+          chestOnlineReady = false;
+          const code = String(err?.code || "");
+          activityTickerEl.textContent = code.includes("permission")
+            ? `⚠️ Cofre sin permiso en nube (${formatPts(chestPool)}) — revisa reglas Firestore`
+            : `🟡 Guardado local (${formatPts(chestPool)}) — reconectando en línea...`;
+        }
       }
 
-      function claimChestPool() {
-        const wonFromChest = chestPool;
-        chestPool = 5;
-        localStorage.setItem(CHEST_STORAGE_KEY, String(chestPool));
-        chestPoolValEl.textContent = formatPts(chestPool);
-        pulseChest();
-        return wonFromChest;
+      async function claimChestPoolOnline(winnerName) {
+        try {
+          const claimedPrize = await runTransaction(db, async (tx) => {
+            const snap = await tx.get(liveChestDocRef);
+            const currentOnline =
+              snap.exists() && typeof snap.data()?.pool === "number" && Number.isFinite(snap.data().pool)
+                ? Math.min(MAX_CHEST_POOL, Math.max(5, Math.floor(snap.data().pool)))
+                : Math.max(5, chestPool);
+
+            const eventId = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
+
+            tx.set(
+              liveChestDocRef,
+              {
+                pool: 5,
+                lastWinnerName: winnerName,
+                lastWinAmount: currentOnline,
+                giftPts: CHEST_ANNOUNCEMENT_GIFT_PTS,
+                eventId,
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+
+            return currentOnline;
+          });
+
+          chestOnlineReady = true;
+          setChestPoolUi(5);
+          return claimedPrize;
+        } catch {
+          const fallbackPrize = Math.max(5, chestPool);
+          setChestPoolUi(5);
+          return fallbackPrize;
+        }
       }
+
+      function buildAll100Ui() {
+        luckCounterTrackEl.innerHTML = MULTIPLIERS.map(
+          (n) => `<div class="luck-counter-row" data-luck-num="${n}">🍀 SUERTE x${n}</div>`
+        ).join("");
+
+        allNumbersStripEl.innerHTML = MULTIPLIERS.map(
+          (n) => `<div class="num-chip" data-chip-num="${n}">x${n}</div>`
+        ).join("");
+      }
+
+      function positionLuckReelToNumber(num, instant = false) {
+        const safeNum = Math.min(100, Math.max(1, Math.floor(Number(num) || 1)));
+        const rowEl = luckCounterTrackEl.querySelector(`.luck-counter-row[data-luck-num="${safeNum}"]`);
+        const rowHeight = rowEl?.offsetHeight || 27;
+        const boxHeight = luckCounterBoxEl.clientHeight || 54;
+        const offsetY = boxHeight / 2 - rowHeight / 2 - (safeNum - 1) * rowHeight;
+
+        luckCounterTrackEl.style.transition = instant
+          ? "none"
+          : "transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)";
+        luckCounterTrackEl.style.transform = `translateY(${offsetY}px)`;
+
+        luckCounterTrackEl.querySelectorAll(".luck-counter-row.is-selected").forEach((el) => {
+          el.classList.remove("is-selected");
+        });
+        if (rowEl) rowEl.classList.add("is-selected");
+      }
+
+      function syncAll100StripHighlight(activeNum) {
+        const safeNum = Math.min(100, Math.max(1, Math.floor(Number(activeNum) || 1)));
+        allNumbersStripEl.querySelectorAll(".num-chip.active").forEach((el) => {
+          el.classList.remove("active");
+        });
+        const chip = allNumbersStripEl.querySelector(`.num-chip[data-chip-num="${safeNum}"]`);
+        if (chip) {
+          chip.classList.add("active");
+          chip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }
+
+      function runRandomDrawAnimation(forcedTarget = null, nowMs = Date.now()) {
+        if (isDrawingRandomMultiplier) return;
+        isDrawingRandomMultiplier = true;
+        luckCounterBoxEl.classList.add("drawing-now");
+
+        const targetMult =
+          typeof forcedTarget === "number" && forcedTarget >= 1 && forcedTarget <= 100
+            ? Math.floor(forcedTarget)
+            : pickRandom1To100();
+
+        let stepCount = 0;
+        const totalSteps = 26;
+        const drawInterval = setInterval(() => {
+          stepCount += 1;
+          const randomPreview = 1 + Math.floor(Math.random() * 100);
+          positionLuckReelToNumber(randomPreview, false);
+          syncAll100StripHighlight(randomPreview);
+          activeLuckMultiplierBadgeEl.textContent = `🍀 SORTEANDO: x${randomPreview}`;
+
+          if (stepCount >= totalSteps) {
+            clearInterval(drawInterval);
+            isDrawingRandomMultiplier = false;
+            luckCounterBoxEl.classList.remove("drawing-now");
+            drawnLuckMultiplier = targetMult;
+            reelScanValue = targetMult;
+            cycleStartMs = nowMs;
+            localStorage.setItem(CYCLE_RESET_KEY, String(cycleStartMs));
+            localStorage.setItem(CYCLE_MULT_KEY, String(drawnLuckMultiplier));
+
+            positionLuckReelToNumber(drawnLuckMultiplier, false);
+            syncAll100StripHighlight(drawnLuckMultiplier);
+            sfxMultiplierUp(drawnLuckMultiplier);
+            statusToastEl.textContent = `🎲 ¡Sorteo terminado! Salió suerte x${drawnLuckMultiplier} (del x1 al x100).`;
+            syncMetersUi();
+          }
+        }, 70);
+      }
+
+      function animateLuckVerticalBounceStep() {
+        if (isDrawingRandomMultiplier) return;
+        const minBound = Math.max(1, drawnLuckMultiplier - 12);
+        const maxBound = Math.min(100, drawnLuckMultiplier + 12);
+        reelScanValue += reelScanDir;
+        if (reelScanValue >= maxBound) {
+          reelScanValue = maxBound;
+          reelScanDir = -1;
+        } else if (reelScanValue <= minBound) {
+          reelScanValue = minBound;
+          reelScanDir = 1;
+        }
+        positionLuckReelToNumber(reelScanValue, false);
+      }
+
+      function renderStaticGridWithEffects() {
+        for (let c = 0; c < COLS; c++) {
+          const colEl = reelCols[c];
+          const strip = colEl.querySelector(".reel-strip");
+          strip.style.transition = "none";
+          strip.style.transform = "translateY(0px)";
+          strip.innerHTML = currentGrid[c]
+            .map((sym, r) => {
+              const eff = cellEffects[c]?.[r];
+              let badge = "";
+              if (eff === "bomb") {
+                badge = `<span class="cell-overlay-tag bomb-tag">💣 -10</span>`;
+              } else if (eff === "snowball") {
+                badge = `<span class="cell-overlay-tag snowball-tag">❄️ x5</span>`;
+              } else if (eff === "crazy") {
+                badge = `<span class="cell-overlay-tag crazy-tag">🤪</span>`;
+              }
+              return `<div class="symbol-cell" data-col="${c}" data-row="${r}">${sym.svg}${badge}</div>`;
+            })
+            .join("");
+        }
+      }
+
+      function prepareGridEventsForSpin(grid) {
+        const nextEffects = Array.from({ length: COLS }, () => [null, null, null]);
+        const now = Date.now();
+        let mutatedCrazy = false;
+
+        // 1) Crazy Hour: las frutas pueden cambiar a cualquier otra fruta
+        if (isCrazyHourActive(now)) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r].isFruit && Math.random() < 0.42) {
+                const altFruit = FRUIT_SYMBOLS[Math.floor(Math.random() * FRUIT_SYMBOLS.length)];
+                grid[c][r] = altFruit;
+                nextEffects[c][r] = "crazy";
+                mutatedCrazy = true;
+              }
+            }
+          }
+        }
+
+        // 2) Christmas: puede caer bola de nieve en la fruta y multiplicarla x5
+        if (isChristmasEventActive(now)) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r].isFruit && Math.random() < 0.25) {
+                nextEffects[c][r] = "snowball";
+              }
+            }
+          }
+        }
+
+        // 3) Danger: aparece bomba escondida en la fruta
+        if (isDangerEventActive(now)) {
+          for (let c = 0; c < COLS; c++) {
+            for (let r = 0; r < ROWS; r++) {
+              if (grid[c][r].isFruit && !nextEffects[c][r] && Math.random() < 0.2) {
+                nextEffects[c][r] = "bomb";
+              }
+            }
+          }
+        }
+
+        return { nextEffects, mutatedCrazy };
+      }
+
+      async function triggerBombPenalty(bombCount) {
+        const loss = Math.min(points, bombCount * DANGER_BOMB_PENALTY);
+        if (loss <= 0) return 0;
+        sfxBombExplosion();
+        slotAppEl.classList.add("danger-shake");
+        setTimeout(() => slotAppEl.classList.remove("danger-shake"), 850);
+        savePointsLocally(points - loss);
+        playerNetDelta -= loss;
+        saveNetDelta(playerNetDelta);
+        await syncPointsToFirestoreIfNeeded(true);
+        return loss;
+      }
+
+      onSnapshot(
+        liveChestDocRef,
+        (snap) => {
+          chestOnlineReady = true;
+          if (!snap.exists()) {
+            activityTickerEl.textContent = `🟢 Cofre en línea listo (${formatPts(chestPool)})`;
+            return;
+          }
+          const data = snap.data() || {};
+          if (typeof data.pool === "number" && Number.isFinite(data.pool)) {
+            setChestPoolUi(data.pool);
+          }
+
+          if (data.adminForceLuck === true) {
+            tempLuckyBoost = true;
+            syncMetersUi();
+          } else if (data.adminForceLuck === false) {
+            tempLuckyBoost = false;
+            syncMetersUi();
+          }
+
+          const ev = data.events || {};
+          eventState = {
+            luckUntil: Number(ev.luckUntil) || 0,
+            luckMult: Math.min(100, Math.max(1, Number(ev.luckMult) || 1)),
+            crazyUntil: Number(ev.crazyUntil) || 0,
+            dangerUntil: Number(ev.dangerUntil) || 0,
+            christmasUntil: Number(ev.christmasUntil) || 0
+          };
+          renderBottomEventsBar();
+
+          if (typeof data.adminCycleResetAt === "number" && Number.isFinite(data.adminCycleResetAt)) {
+            if (data.adminCycleResetAt > cycleStartMs) {
+              const adminChosen =
+                typeof data.adminDrawnMultiplier === "number" &&
+                data.adminDrawnMultiplier >= 1 &&
+                data.adminDrawnMultiplier <= 100
+                  ? Math.floor(data.adminDrawnMultiplier)
+                  : null;
+              runRandomDrawAnimation(adminChosen, data.adminCycleResetAt);
+            }
+          }
+
+          const eventId = String(data.eventId || "");
+          const seenEvent = localStorage.getItem(LAST_CELEBRATION_KEY) || "";
+          if (eventId && eventId !== seenEvent) {
+            localStorage.setItem(LAST_CELEBRATION_KEY, eventId);
+            const winner = String(data.lastWinnerName || "Jugador");
+            const prize = Math.max(0, Math.floor(Number(data.lastWinAmount) || 0));
+            const gift = Math.max(0, Math.floor(Number(data.giftPts) || CHEST_ANNOUNCEMENT_GIFT_PTS));
+
+            activityTickerEl.textContent = `🎉 ¡${winner} ganó el COFRE (+${prize.toLocaleString("es-ES")} PTS)! +${gift} PTS a todos`;
+            triggerPartyAnimation(
+              prize,
+              `¡Felicidades a ${winner}!`,
+              "¡COFRE GANADO!",
+              `🎁 ¡Anuncio de premio: +${gift} PTS para todos!`
+            );
+            grantAnnouncementGiftToPlayer(winner);
+          } else {
+            activityTickerEl.textContent = `🟢 Cofre guardado en línea: ${formatPts(chestPool)} • +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS al ganar`;
+          }
+        },
+        (err) => {
+          chestOnlineReady = false;
+          const code = String(err?.code || "");
+          activityTickerEl.textContent = code.includes("permission")
+            ? `⚠️ Cofre en línea bloqueado por reglas Firestore (${formatPts(chestPool)})`
+            : `🟡 Cofre en modo respaldo (${formatPts(chestPool)})`;
+        }
+      );
 
       function renderLeaderboard() {
         const playerName = userEmail ? userEmail.split("@")[0] : "Tú (Local)";
@@ -1824,7 +2556,7 @@
         return Math.min(botPts, desired);
       }
 
-      function runSimulatedPlayerTurn() {
+      async function runSimulatedPlayerTurn() {
         if (!simulatedPlayers.length) return;
         const player = simulatedPlayers[Math.floor(Math.random() * simulatedPlayers.length)];
 
@@ -1839,33 +2571,21 @@
         if (cost <= 0) return;
 
         player.points = Math.max(0, player.points - cost);
-        addPointsToChest(cost);
-
-        const hitFiveChests = chestPool >= 10 && Math.random() < 0.0015;
-        if (hitFiveChests) {
-          const chestPrize = claimChestPool();
-          player.points += chestPrize;
-          player.lastDelta = chestPrize - cost;
-          saveLocalBots();
-          activityTickerEl.textContent = `🎉 ¡Bot 👤 ${player.name} ganó el COFRE (+${chestPrize.toLocaleString("es-ES")} PTS)!`;
-          triggerPartyAnimation(
-            chestPrize,
-            `Ganador: Bot 👤 ${player.name}`,
-            "¡COFRE GANADO!"
-          );
-          renderLeaderboard();
-          return;
-        }
+        await addPointsToChestOnline(cost, player.name);
 
         const roll = Math.random();
         if (roll < 0.25) {
           const gain = Math.random() < 0.08 ? cost * 3 : Math.round(cost * (0.6 + Math.random() * 0.9));
           player.points += gain;
           player.lastDelta = gain - cost;
-          activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
+          }
         } else {
           player.lastDelta = -cost;
-          activityTickerEl.textContent = `👤 ${player.name} giró (-${cost} PTS al cofre)`;
+          if (chestOnlineReady) {
+            activityTickerEl.textContent = `👤 ${player.name} giró (-${cost} PTS al cofre en línea)`;
+          }
         }
 
         saveLocalBots();
@@ -1873,7 +2593,7 @@
       }
 
       function getSymbolWeight(sym) {
-        return isLuckyAccount && typeof sym.luckyWeight === "number" ? sym.luckyWeight : sym.weight;
+        return isLuckActive() && typeof sym.luckyWeight === "number" ? sym.luckyWeight : sym.weight;
       }
 
       function randomWeightedSymbol() {
@@ -1887,32 +2607,35 @@
       }
 
       function getCurrentMultiplier() {
-        return MULTIPLIERS[multIndex];
+        const now = Date.now();
+        if (isLuckEventActive(now)) {
+          return Math.max(drawnLuckMultiplier, eventState.luckMult || 1);
+        }
+        return drawnLuckMultiplier;
       }
 
       function syncLadderUi() {
         const activeMult = getCurrentMultiplier();
-        ladderSteps.forEach((step, idx) => {
-          step.classList.toggle("active", idx === multIndex);
-        });
-        const luckTag = isLuckyAccount ? " • ✨ Probabilidad Cofre activa" : "";
-        bannerCalloutEl.textContent =
-          multIndex > 0
-            ? `Multiplicador x${activeMult} • 5 Cofres = Cofre${luckTag}`
-            : `Guardado local • Apuesta 5–90 o MÁX${luckTag}`;
+        activeLuckMultiplierBadgeEl.textContent = `🍀 SUERTE SORTEADA: x${activeMult}`;
+        syncAll100StripHighlight(activeMult);
+        bannerCalloutEl.textContent = `Suerte actual: x${activeMult} (1 al 100) • +50 PTS a todos al ganar cofre`;
       }
 
       function syncMetersUi() {
         const spinCost = getCurrentSpinCost();
+        const luckyNow = isLuckActive();
         betSelectEl.value = selectedBetOption;
-        betSelectEl.disabled = isSpinning || riskActive || winChoiceOpen || userMode === "loading" || points <= 0;
+        betSelectEl.disabled = isSpinning || winChoiceOpen || userMode === "loading" || points <= 0;
         costValEl.textContent = `${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"}`;
         winValEl.textContent = `${lastWinPoints.toLocaleString("es-ES")} PTS`;
         pointsValEl.textContent = `${points.toLocaleString("es-ES")} PTS`;
-        luckBadgeEl.classList.toggle("active", isLuckyAccount);
-        riskBtn.disabled = isSpinning || riskActive || winChoiceOpen || pendingWinPoints <= 0;
-        spinBtn.disabled = isSpinning || riskActive || winChoiceOpen || points <= 0 || spinCost <= 0 || userMode === "loading";
+        luckBadgeEl.classList.toggle("active", luckyNow);
+        spinBtn.disabled = isSpinning || winChoiceOpen || points <= 0 || spinCost <= 0 || userMode === "loading";
+        if (points <= 0 && !isSpinning) {
+          statusToastEl.textContent = "Saldo en 0 PTS (apostaste MÁX). Agrega puntos en minijuego para seguir.";
+        }
         syncLadderUi();
+        renderBottomEventsBar();
         renderLeaderboard();
 
         try {
@@ -1921,50 +2644,30 @@
             if (typeof p.points === "number") p.points = points;
             const parentPill = p.document?.getElementById("playPointsPill");
             if (parentPill) parentPill.textContent = `Points: ${points}`;
+            p.postMessage({ type: "JUEGO2_POINTS_UPDATE", points }, "*");
           }
         } catch {
           // ignorar si no es accesible
         }
       }
 
-      function savePointsLocally(nextPts) {
-        const clamped = Math.max(0, Math.floor(nextPts));
-        points = clamped;
-        localStorage.setItem(LOCAL_POINTS_KEY, String(clamped));
-        syncMetersUi();
-      }
-
-      async function syncPointsToFirestoreIfNeeded(force = false) {
-        if (userMode !== "google" || !googleUid) return;
-        const clamped = Math.max(0, Math.floor(points));
-        if (!force && lastSyncedFirestorePoints === clamped) return;
-        try {
-          const userDocRef = doc(db, "artifacts", "poor-point", "users", googleUid);
-          await updateDoc(userDocRef, { points: clamped });
-          lastSyncedFirestorePoints = clamped;
-        } catch {
-          // los puntos ya están seguros en el almacenamiento local del teléfono
+      function updateCycleCountdownTick() {
+        const now = Date.now();
+        const elapsed = now - cycleStartMs;
+        if (elapsed >= CYCLE_DURATION_MS && !isDrawingRandomMultiplier) {
+          runRandomDrawAnimation(null, now);
         }
-      }
-
-      function renderReelStatic(colEl, threeSymbols) {
-        const strip = colEl.querySelector(".reel-strip");
-        strip.style.transition = "none";
-        strip.style.transform = "translateY(0px)";
-        strip.innerHTML = threeSymbols
-          .map((sym, rowIdx) => `<div class="symbol-cell" data-row="${rowIdx}">${sym.svg}</div>`)
-          .join("");
+        const remaining = Math.max(0, CYCLE_DURATION_MS - (Date.now() - cycleStartMs));
+        cycleTimerBadgeEl.textContent = `Sorteo en: ${formatCycleCountdown(remaining)}`;
+        renderBottomEventsBar();
       }
 
       function initBoard() {
-        loadChestPool();
-        for (const colEl of reelCols) {
-          renderReelStatic(colEl, [
-            randomWeightedSymbol(),
-            randomWeightedSymbol(),
-            randomWeightedSymbol()
-          ]);
-        }
+        buildAll100Ui();
+        loadInitialChestPool();
+        positionLuckReelToNumber(drawnLuckMultiplier, true);
+        updateCycleCountdownTick();
+        renderStaticGridWithEffects();
         syncMetersUi();
       }
 
@@ -2011,11 +2714,12 @@
         return { count, basePts };
       }
 
-      function evaluateGrid(grid, spinCost) {
+      function evaluateGrid(grid, spinCost, effectsMap) {
         let totalPoints = 0;
         const winningCoords = [];
         const mult = getCurrentMultiplier();
         const betFactor = Math.max(0.2, spinCost / BASE_PAYTABLE_BET);
+        let snowballHits = 0;
 
         PAYLINES.forEach((rowsPattern, lineIdx) => {
           const lineSymbols = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
@@ -2032,11 +2736,17 @@
           }
 
           if (best) {
-            totalPoints += Math.round(best.basePts * betFactor * mult);
+            let lineWin = Math.round(best.basePts * betFactor * mult);
             for (let step = 0; step < best.count; step++) {
               const col = best.dir === "ltr" ? step : COLS - 1 - step;
-              winningCoords.push({ col, row: rowsPattern[col], line: lineIdx + 1 });
+              const row = rowsPattern[col];
+              winningCoords.push({ col, row, line: lineIdx + 1 });
+              if (effectsMap?.[col]?.[row] === "snowball") {
+                lineWin *= CHRISTMAS_SNOWBALL_MULT;
+                snowballHits += 1;
+              }
             }
+            totalPoints += lineWin;
           }
         });
 
@@ -2059,7 +2769,7 @@
           }
         }
 
-        return { totalPoints, winningCoords, scatterCount: scatterCoords.length };
+        return { totalPoints, winningCoords, scatterCount: scatterCoords.length, snowballHits };
       }
 
       function highlightWins(coords) {
@@ -2096,7 +2806,6 @@
 
           setTimeout(() => {
             colEl.classList.remove("spinning");
-            renderReelStatic(colEl, finalThree);
             sfxReelStop(reelIdx);
             resolve();
           }, durationMs + 30);
@@ -2116,25 +2825,25 @@
       async function collectPendingWin() {
         if (pendingWinPoints <= 0) return;
         collectWinBtn.disabled = true;
-        multiplyWheelBtn.disabled = true;
+        keepSpinningBtn.disabled = true;
         const collected = pendingWinPoints;
         savePointsLocally(points + collected);
         playerNetDelta += collected;
+        saveNetDelta(playerNetDelta);
         lastWinPoints = collected;
         pendingWinPoints = 0;
         winChoiceOpen = false;
         winChoiceModal.classList.remove("open");
-        statusToastEl.textContent = `¡Recogiste +${collected.toLocaleString("es-ES")} PTS (guardado local)!`;
-        if (collected >= 100) {
-          await syncPointsToFirestoreIfNeeded(true);
-        }
+        statusToastEl.textContent = `¡Recogiste +${collected.toLocaleString("es-ES")} PTS (x${getCurrentMultiplier()})!`;
+        await syncPointsToFirestoreIfNeeded(true);
         collectWinBtn.disabled = false;
-        multiplyWheelBtn.disabled = false;
+        keepSpinningBtn.disabled = false;
         syncMetersUi();
       }
 
       async function handleSpin() {
-        if (isSpinning || riskActive || winChoiceOpen || userMode === "loading") return;
+        if (isSpinning || winChoiceOpen || userMode === "loading") return;
+        updateCycleCountdownTick();
         const spinCost = getCurrentSpinCost();
         if (points <= 0 || spinCost <= 0) {
           autoEnabled = false;
@@ -2146,19 +2855,21 @@
 
         isSpinning = true;
         spinBtn.disabled = true;
-        riskBtn.disabled = true;
         clearHighlights();
-        statusToastEl.textContent = `Girando carretes (-${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"} al cofre)...`;
+        const actorName = userEmail ? userEmail.split("@")[0] : "Jugador";
+        statusToastEl.textContent = `Girando carretes con suerte x${getCurrentMultiplier()} (-${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"} al cofre)...`;
         sfxSpinStart();
 
         savePointsLocally(points - spinCost);
         playerNetDelta -= spinCost;
-        addPointsToChest(spinCost);
+        saveNetDelta(playerNetDelta);
+        await addPointsToChestOnline(spinCost, actorName);
+        syncPointsToFirestoreIfNeeded(false);
 
         lastWinPoints = 0;
         pendingWinPoints = 0;
 
-        const luckyChestHit = isLuckyAccount && chestPool >= 10 && Math.random() < 0.08;
+        const luckyChestHit = isLuckActive() && chestPool >= 10 && Math.random() < 0.08;
         const finalGrid = luckyChestHit
           ? buildFiveChestGrid()
           : Array.from({ length: COLS }, () => [
@@ -2166,6 +2877,10 @@
               randomWeightedSymbol(),
               randomWeightedSymbol()
             ]);
+
+        const { nextEffects, mutatedCrazy } = prepareGridEventsForSpin(finalGrid);
+        currentGrid = finalGrid;
+        cellEffects = nextEffects;
 
         const baseDur = turboEnabled ? 460 : 1050;
         const stepStagger = turboEnabled ? 150 : 320;
@@ -2176,14 +2891,32 @@
           )
         );
 
-        const result = evaluateGrid(finalGrid, spinCost);
+        renderStaticGridWithEffects();
+
+        // Contar bombas escondidas en fruta si Danger está activo
+        let bombCount = 0;
+        for (let c = 0; c < COLS; c++) {
+          for (let r = 0; r < ROWS; r++) {
+            if (cellEffects[c][r] === "bomb") bombCount += 1;
+          }
+        }
+
+        let bombPenaltyApplied = 0;
+        if (bombCount > 0) {
+          bombPenaltyApplied = await triggerBombPenalty(bombCount);
+        }
+
+        const result = evaluateGrid(finalGrid, spinCost, cellEffects);
+        if (result.snowballHits > 0) {
+          sfxSnowballHit();
+        }
+
         const wonChestLine = luckyChestHit || hasFiveChestLineOnGrid(finalGrid);
         let chestBonus = 0;
 
         if (wonChestLine) {
-          chestBonus = claimChestPool();
-          const meLabel = userEmail ? `👤 ${userEmail.split("@")[0]} (Tú)` : "👤 Tú";
-          activityTickerEl.textContent = `🎉 ¡${meLabel} ganó el COFRE (+${chestBonus.toLocaleString("es-ES")} PTS)!`;
+          chestBonus = await claimChestPoolOnline(actorName);
+          activityTickerEl.textContent = `🎉 ¡${actorName} ganó el COFRE (+${chestBonus.toLocaleString("es-ES")} PTS)! +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS a todos`;
         }
 
         const totalPrize = result.totalPoints + chestBonus;
@@ -2192,15 +2925,24 @@
         if (totalPrize > 0) {
           lastWinPoints = totalPrize;
           highlightWins(result.winningCoords);
-          multIndex = 0;
           syncMetersUi();
 
           if (wonChestLine) {
-            const meLabel = userEmail ? `Ganador: 👤 ${userEmail.split("@")[0]} (Tú)` : "Ganador: 👤 Tú";
-            triggerPartyAnimation(totalPrize, meLabel, "¡COFRE GANADO!");
-            setTimeout(() => openWinChoiceModal(totalPrize), 850);
+            triggerPartyAnimation(
+              totalPrize,
+              `¡Felicidades a ${actorName}!`,
+              "¡COFRE GANADO!",
+              `🎁 ¡Anuncio de premio: +${CHEST_ANNOUNCEMENT_GIFT_PTS} PTS para todos!`
+            );
+            grantAnnouncementGiftToPlayer(actorName);
+            setTimeout(() => openWinChoiceModal(totalPrize), 900);
           } else if (totalPrize >= 150) {
-            triggerPartyAnimation(totalPrize, "Ganador: 👤 Tú", "¡PREMIO MAYOR!");
+            triggerPartyAnimation(
+              totalPrize,
+              `¡Felicidades a ${actorName}!`,
+              "¡PREMIO MAYOR!",
+              ""
+            );
             setTimeout(() => openWinChoiceModal(totalPrize), 850);
           } else {
             sfxBigWin();
@@ -2209,14 +2951,22 @@
           return;
         }
 
-        multIndex = (multIndex + 1) % MULTIPLIERS.length;
-        sfxMultiplierUp(getCurrentMultiplier());
-        statusToastEl.textContent = `Sin premio • Multiplicador ahora en x${getCurrentMultiplier()}`;
+        const notes = [];
+        if (bombPenaltyApplied > 0) {
+          notes.push(`💣 ¡Bomba explotó! -${bombPenaltyApplied} PTS`);
+        }
+        if (mutatedCrazy) {
+          notes.push(`🤪 Crazy Hour cambió frutas`);
+        }
+        if (notes.length === 0) {
+          notes.push(`Sin premio • Suerte activa: x${getCurrentMultiplier()}`);
+        }
+        statusToastEl.textContent = notes.join(" • ");
         syncMetersUi();
 
         if (autoEnabled && points > 0 && getCurrentSpinCost() > 0) {
           setTimeout(() => {
-            if (autoEnabled && !isSpinning && !riskActive && !winChoiceOpen) handleSpin();
+            if (autoEnabled && !isSpinning && !winChoiceOpen) handleSpin();
           }, turboEnabled ? 350 : 850);
         } else if (autoEnabled) {
           autoEnabled = false;
@@ -2224,184 +2974,44 @@
         }
       }
 
-      function getActiveWheelSectors() {
-        return riskWheelNum === 1 ? WHEEL_1_SECTORS : WHEEL_2_SECTORS;
-      }
-
-      function polarToCartesian(cx, cy, r, angleDeg) {
-        const rad = ((angleDeg - 90) * Math.PI) / 180;
-        return {
-          x: cx + r * Math.cos(rad),
-          y: cy + r * Math.sin(rad)
-        };
-      }
-
-      function drawWheelSvg() {
-        const sectors = getActiveWheelSectors();
-        const cx = 110;
-        const cy = 110;
-        const r = 104;
-        const sliceDeg = 360 / sectors.length;
-
-        riskTitleEl.textContent =
-          riskWheelNum === 1
-            ? "Ruleta 1 • x2, x4, x6, x8, ➔ Siguiente, Nada"
-            : "Ruleta 2 • X10, x15, x20, Nada";
-
-        wheelSvgEl.innerHTML = sectors
-          .map((sec, i) => {
-            const startAngle = i * sliceDeg;
-            const endAngle = startAngle + sliceDeg;
-            const p1 = polarToCartesian(cx, cy, r, startAngle);
-            const p2 = polarToCartesian(cx, cy, r, endAngle);
-            const largeArc = sliceDeg > 180 ? 1 : 0;
-            const pathData = `M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z`;
-
-            const midAngle = startAngle + sliceDeg / 2;
-            const labelPos = polarToCartesian(cx, cy, r * 0.64, midAngle);
-
-            return `
-              <path d="${pathData}" fill="${sec.color}" stroke="#fffbeb" stroke-width="2" />
-              <text
-                x="${labelPos.x.toFixed(2)}"
-                y="${labelPos.y.toFixed(2)}"
-                fill="#ffffff"
-                font-size="11"
-                font-weight="900"
-                text-anchor="middle"
-                dominant-baseline="middle"
-                transform="rotate(${midAngle} ${labelPos.x.toFixed(2)} ${labelPos.y.toFixed(2)})"
-              >${sec.label}</text>
-            `;
-          })
-          .join("");
-      }
-
-      function pickWeightedSector(sectors) {
-        const total = sectors.reduce((sum, s) => sum + s.weight, 0);
-        let roll = Math.random() * total;
-        for (let i = 0; i < sectors.length; i++) {
-          roll -= sectors[i].weight;
-          if (roll <= 0) return { sector: sectors[i], index: i };
+      // Si el jugador toca una bomba escondida en una fruta también explota
+      document.getElementById("reelsBoard").addEventListener("click", async (e) => {
+        const cell = e.target.closest(".symbol-cell");
+        if (!cell || isSpinning) return;
+        const c = Number(cell.dataset.col);
+        const r = Number(cell.dataset.row);
+        if (!Number.isFinite(c) || !Number.isFinite(r)) return;
+        if (cellEffects[c]?.[r] === "bomb") {
+          cellEffects[c][r] = null;
+          renderStaticGridWithEffects();
+          const lost = await triggerBombPenalty(1);
+          statusToastEl.textContent = `💣 ¡Tocaste una bomba escondida! -${lost} PTS.`;
+          syncMetersUi();
         }
-        return { sector: sectors[sectors.length - 1], index: sectors.length - 1 };
-      }
-
-      function openRiskModalFromChoice() {
-        if (pendingWinPoints <= 0) return;
-        winChoiceOpen = false;
-        winChoiceModal.classList.remove("open");
-
-        riskActive = true;
-        riskWheelNum = 1;
-        riskPoints = pendingWinPoints;
-        currentWheelDeg = 0;
-        wheelSvgEl.style.transition = "none";
-        wheelSvgEl.style.transform = "rotate(0deg)";
-        drawWheelSvg();
-
-        riskCurrentPointsEl.textContent = `${riskPoints.toLocaleString("es-ES")} PTS`;
-        riskSectorTextEl.textContent = "Toca 'Girar Ruleta' o 'RECOGER'";
-        riskMsgEl.textContent = "Cuidado: 'Nada' es lo que más sale en la ruleta.";
-        riskSpinBtn.disabled = false;
-        riskCollectBtn.disabled = false;
-        riskModal.classList.add("open");
-        syncMetersUi();
-      }
-
-      function closeRiskModal() {
-        riskActive = false;
-        riskSpinning = false;
-        pendingWinPoints = 0;
-        riskModal.classList.remove("open");
-        syncMetersUi();
-      }
-
-      function spinRiskWheel() {
-        if (!riskActive || riskSpinning || riskPoints <= 0) return;
-        riskSpinning = true;
-        riskSpinBtn.disabled = true;
-        riskCollectBtn.disabled = true;
-        riskSectorTextEl.textContent = "Girando ruleta...";
-        sfxSpinStart();
-
-        const sectors = getActiveWheelSectors();
-        const sliceDeg = 360 / sectors.length;
-        const { sector: picked, index: pickedIdx } = pickWeightedSector(sectors);
-
-        const sectorCenterDeg = pickedIdx * sliceDeg + sliceDeg / 2;
-        const jitterDeg = (Math.random() - 0.5) * (sliceDeg * 0.45);
-        const desiredMod = (360 - ((sectorCenterDeg + jitterDeg) % 360)) % 360;
-        const currentMod = ((currentWheelDeg % 360) + 360) % 360;
-        const deltaToTarget = (desiredMod - currentMod + 360) % 360;
-        currentWheelDeg += 360 * 5 + deltaToTarget;
-
-        wheelSvgEl.style.transition = "transform 1.55s cubic-bezier(0.14, 0.85, 0.22, 1)";
-        wheelSvgEl.style.transform = `rotate(${currentWheelDeg}deg)`;
-
-        setTimeout(() => {
-          if (picked.type === "none") {
-            riskPoints = 0;
-            lastWinPoints = 0;
-            sfxLose();
-            riskCurrentPointsEl.textContent = "0 PTS";
-            riskSectorTextEl.textContent = "NADA (Perdiste el premio)";
-            riskMsgEl.textContent = "Cayó 'Nada'.";
-            syncMetersUi();
-            setTimeout(closeRiskModal, 950);
-            return;
-          }
-
-          if (picked.type === "next") {
-            riskWheelNum = 2;
-            currentWheelDeg = 0;
-            wheelSvgEl.style.transition = "none";
-            wheelSvgEl.style.transform = "rotate(0deg)";
-            drawWheelSvg();
-            sfxBigWin();
-            riskCurrentPointsEl.textContent = `${riskPoints.toLocaleString("es-ES")} PTS`;
-            riskSectorTextEl.textContent = "➔ ¡Pasaste a la Ruleta 2!";
-            riskMsgEl.textContent = "Ahora puedes girar por X10, x15, x20 o RECOGER.";
-            riskSpinning = false;
-            riskSpinBtn.disabled = false;
-            riskCollectBtn.disabled = false;
-            return;
-          }
-
-          riskPoints = Math.min(20000000, Math.max(1, Math.round(riskPoints * picked.mult)));
-          lastWinPoints = riskPoints;
-          sfxBigWin();
-          riskCurrentPointsEl.textContent = `${riskPoints.toLocaleString("es-ES")} PTS`;
-          riskSectorTextEl.textContent = `¡Cayó ${picked.label}!`;
-          riskMsgEl.textContent = "Puedes RECOGER ahora o volver a girar.";
-          riskSpinning = false;
-          riskSpinBtn.disabled = false;
-          riskCollectBtn.disabled = false;
-        }, 1600);
-      }
-
-      async function collectRiskPoints() {
-        if (!riskActive || riskSpinning) return;
-        riskSpinBtn.disabled = true;
-        riskCollectBtn.disabled = true;
-        const won = riskPoints;
-        if (won > 0) {
-          savePointsLocally(points + won);
-          playerNetDelta += won;
-          await syncPointsToFirestoreIfNeeded(true);
-        }
-        lastWinPoints = won;
-        statusToastEl.textContent = `¡Recogiste +${won.toLocaleString("es-ES")} PTS de la ruleta!`;
-        closeRiskModal();
-      }
+      });
 
       function openPaytable() {
         startBackgroundMusic();
-        paytableContent.innerHTML = SYMBOLS.map(
-          (s) => `<div><strong>${s.name}:</strong> 3 = ${s.points3} pts • 4 = ${s.points4} pts • 5 = ${s.points5} pts</div>`
-        ).join("");
+        paytableContent.innerHTML = [
+          `<div><strong>🍀 Luck:</strong> Sube multiplicador y probabilidad por el tiempo que defina el admin.</div>`,
+          `<div><strong>🤪 Crazy Hour:</strong> Las frutas pueden cambiar a cualquier otra fruta al girar.</div>`,
+          `<div><strong>💣 Danger:</strong> Salen bombas escondidas en frutas; si explota o la tocas, te quita -${DANGER_BOMB_PENALTY} PTS.</div>`,
+          `<div><strong>🎄❄️ Christmas:</strong> Estilo navideño, nieve cayendo y bolas de nieve que multiplican x${CHRISTMAS_SNOWBALL_MULT} en fruta.</div>`,
+          `<hr style="border-color:rgba(255,255,255,0.12);margin:4px 0;">`,
+          ...SYMBOLS.map(
+            (s) => `<div><strong>${s.name}:</strong> 3 = ${s.points3} pts • 4 = ${s.points4} pts • 5 = ${s.points5} pts</div>`
+          )
+        ].join("");
         paytableModal.classList.add("open");
       }
+
+      luckCounterBoxEl.addEventListener("click", () => {
+        startBackgroundMusic();
+        sfxMultiplierUp(getCurrentMultiplier());
+        positionLuckReelToNumber(drawnLuckMultiplier, false);
+        syncAll100StripHighlight(drawnLuckMultiplier);
+        statusToastEl.textContent = `🍀 Suerte sorteada actual: x${drawnLuckMultiplier} (del x1 al x100 • nuevo sorteo cada 2 min).`;
+      });
 
       betSelectEl.addEventListener("change", () => {
         selectedBetOption = betSelectEl.value;
@@ -2410,14 +3020,13 @@
 
       spinBtn.addEventListener("click", handleSpin);
       collectWinBtn.addEventListener("click", collectPendingWin);
-      multiplyWheelBtn.addEventListener("click", openRiskModalFromChoice);
-      riskBtn.addEventListener("click", openRiskModalFromChoice);
+      keepSpinningBtn.addEventListener("click", collectPendingWin);
 
       autoBtn.addEventListener("click", () => {
         startBackgroundMusic();
         autoEnabled = !autoEnabled;
         autoBtn.classList.toggle("active-mode", autoEnabled);
-        if (autoEnabled && !isSpinning && !riskActive && !winChoiceOpen) handleSpin();
+        if (autoEnabled && !isSpinning && !winChoiceOpen) handleSpin();
       });
 
       turboBtn.addEventListener("click", () => {
@@ -2446,17 +3055,17 @@
       window.addEventListener("pagehide", () => {
         stopBackgroundMusic();
         saveLocalBots();
+        saveNetDelta(playerNetDelta);
         localStorage.setItem(LOCAL_POINTS_KEY, String(points));
-        syncPointsToFirestoreIfNeeded(false);
+        syncPointsToFirestoreIfNeeded(true);
       });
 
       paytableBtn.addEventListener("click", openPaytable);
       closePaytableBtn.addEventListener("click", () => paytableModal.classList.remove("open"));
 
-      riskSpinBtn.addEventListener("click", spinRiskWheel);
-      riskCollectBtn.addEventListener("click", collectRiskPoints);
-
       setInterval(runSimulatedPlayerTurn, 3400);
+      setInterval(updateCycleCountdownTick, 1000);
+      setInterval(animateLuckVerticalBounceStep, 420);
 
       initBoard();
 
@@ -2472,29 +3081,45 @@
           userEmail = String(user.email || "").trim().toLowerCase();
           isLuckyAccount = userEmail === LUCKY_ACCOUNT_EMAIL;
 
-          if (parentPts !== null) {
-            points = parentPts;
-            localStorage.setItem(LOCAL_POINTS_KEY, String(points));
-          } else if (hasLocal && localPts > 0) {
-            points = localPts;
-          } else {
-            try {
-              const snap = await getDoc(doc(db, "artifacts", "poor-point", "users", user.uid));
-              const pts = snap.exists() ? Number(snap.data()?.points) : DEFAULT_TEST_POINTS;
-              points = Number.isFinite(pts) && pts > 0 ? Math.floor(pts) : (hasLocal ? localPts : DEFAULT_TEST_POINTS);
-              lastSyncedFirestorePoints = points;
-              localStorage.setItem(LOCAL_POINTS_KEY, String(points));
-            } catch {
-              points = hasLocal && localPts > 0 ? localPts : DEFAULT_TEST_POINTS;
-              localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+          let firestorePts = null;
+          try {
+            const snap = await getDoc(doc(db, "artifacts", "poor-point", "users", user.uid));
+            if (snap.exists() && Number.isFinite(Number(snap.data()?.points))) {
+              firestorePts = Math.max(0, Math.floor(Number(snap.data().points)));
+              lastSyncedFirestorePoints = firestorePts;
             }
+          } catch {
+            // ignorar fallo de red
           }
+
+          if (parentPts !== null && parentPts > 0) {
+            points = parentPts;
+          } else if (firestorePts !== null && firestorePts > 0) {
+            points = firestorePts;
+          } else if (localPts !== null && localPts > 0) {
+            points = localPts;
+          } else if (localPts !== null) {
+            points = localPts;
+          } else if (firestorePts !== null) {
+            points = firestorePts;
+          } else {
+            points = DEFAULT_TEST_POINTS;
+          }
+
+          localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+          syncPointsToFirestoreIfNeeded(true);
         } else {
           userMode = "test";
           googleUid = "";
           userEmail = "";
           isLuckyAccount = false;
-          points = parentPts !== null ? parentPts : (hasLocal ? localPts : DEFAULT_TEST_POINTS);
+          if (parentPts !== null && parentPts > 0) {
+            points = parentPts;
+          } else if (localPts !== null) {
+            points = localPts;
+          } else {
+            points = DEFAULT_TEST_POINTS;
+          }
           localStorage.setItem(LOCAL_POINTS_KEY, String(points));
         }
         syncMetersUi();
