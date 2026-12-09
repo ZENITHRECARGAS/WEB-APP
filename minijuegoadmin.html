@@ -331,10 +331,13 @@
         </div>
 
         <div class="event-box">
-          <div class="event-box-title">💣 Danger (-10 PTS)</div>
-          <div class="event-box-desc">Aparece bomba escondida en frutas; si explota o la tocas, resta -10 PTS.</div>
+          <div class="event-box-title">💣 Danger (Puntos que quita bomba: 5 al ∞)</div>
+          <div class="event-box-desc">Indica cuántos puntos quita cada bomba (mínimo 5 hasta infinito) y la duración en segundos.</div>
           <div class="row-controls">
+            <input type="number" id="dangerPenaltyInput" min="5" step="1" placeholder="Quita (5 al ∞)" value="10" />
             <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+          </div>
+          <div class="row-controls">
             <button type="button" class="btn-gold" id="activateDangerEventBtn">Activar 💣</button>
             <button type="button" class="btn-red" id="stopDangerEventBtn">Apagar</button>
           </div>
@@ -410,6 +413,15 @@
     const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
     const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
     const MAX_CHEST_POOL = 1000000;
+    const MIN_BOMB_PENALTY = 5;
+
+    function normalizeBombPenalty(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num) || num < MIN_BOMB_PENALTY) {
+        return MIN_BOMB_PENALTY;
+      }
+      return Math.floor(num);
+    }
 
     const adminChestPoolEl = document.getElementById("adminChestPool");
     const adminDrawnMultEl = document.getElementById("adminDrawnMult");
@@ -443,6 +455,7 @@
     const activateCrazyEventBtn = document.getElementById("activateCrazyEventBtn");
     const stopCrazyEventBtn = document.getElementById("stopCrazyEventBtn");
 
+    const dangerPenaltyInput = document.getElementById("dangerPenaltyInput");
     const dangerSecInput = document.getElementById("dangerSecInput");
     const activateDangerEventBtn = document.getElementById("activateDangerEventBtn");
     const stopDangerEventBtn = document.getElementById("stopDangerEventBtn");
@@ -472,6 +485,7 @@
       luckMult: 1,
       crazyUntil: 0,
       dangerUntil: 0,
+      dangerPenalty: 10,
       christmasUntil: 0
     };
 
@@ -593,6 +607,9 @@
       }
       if (d.events && typeof d.events === "object") {
         currentEvents = { ...currentEvents, ...d.events };
+        if (typeof currentEvents.dangerPenalty === "number") {
+          dangerPenaltyInput.value = String(normalizeBombPenalty(currentEvents.dangerPenalty));
+        }
       }
       if (typeof d.adminCycleResetAt === "number" && d.adminCycleResetAt > cycleStart) {
         cycleStart = d.adminCycleResetAt;
@@ -727,9 +744,10 @@
           `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Crazy Hour activado por ${secs}s.`
         );
       } else if (normalized.includes("danger")) {
+        const pen = normalizeBombPenalty(dangerPenaltyInput?.value);
         await pushEventsToCloud(
-          { dangerUntil: Date.now() + secs * 1000 },
-          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger activado por ${secs}s.`
+          { dangerUntil: Date.now() + secs * 1000, dangerPenalty: pen },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger (-${pen.toLocaleString("es-ES")}) activado por ${secs}s.`
         );
       } else if (normalized.includes("christmas") || normalized.includes("navidad")) {
         await pushEventsToCloud(
@@ -788,9 +806,11 @@
 
     activateDangerEventBtn.addEventListener("click", async () => {
       const secs = parseSeconds(dangerSecInput, 60);
+      const penalty = normalizeBombPenalty(dangerPenaltyInput?.value);
+      dangerPenaltyInput.value = String(penalty);
       await pushEventsToCloud(
-        { dangerUntil: Date.now() + secs * 1000 },
-        `💣 Danger activado por ${secs}s (bombas escondidas restan -10 PTS).`
+        { dangerUntil: Date.now() + secs * 1000, dangerPenalty: penalty },
+        `💣 Danger activado por ${secs}s (cada bomba quita -${penalty.toLocaleString("es-ES")} PTS).`
       );
     });
 
