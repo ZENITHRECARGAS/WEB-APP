@@ -180,6 +180,64 @@
       color: #ffffff;
     }
 
+    .results-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: #bae6fd;
+      font-weight: 800;
+    }
+
+    .result-bar-item {
+      position: relative;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .result-bar-item.leader {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+    }
+
+    .result-bar-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: rgba(56, 189, 248, 0.22);
+      z-index: 0;
+      transition: width 0.25s ease;
+    }
+
+    .result-bar-item.leader .result-bar-fill {
+      background: rgba(74, 222, 128, 0.24);
+    }
+
+    .result-bar-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
     .log-msg {
       min-height: 22px;
       font-size: 0.86rem;
@@ -209,6 +267,42 @@
         <span class="stat-val" id="adminCycleTimer">02:00</span>
       </div>
     </div>
+
+    <section class="panel-section">
+      <h2>👑🤴 Anuncio en Vivo de Admin (Dura 10 Segundos)</h2>
+      <div class="row-controls">
+        <input type="text" id="adminBroadcastInput" maxlength="140" placeholder="Escribe un mensaje para todos (desaparece a los 10s)..." />
+        <button type="button" class="btn-gold" id="sendAdminBroadcastBtn">📢 Enviar Anuncio (10s)</button>
+      </div>
+    </section>
+
+    <section class="panel-section">
+      <h2>🗳️ Votaciones en Vivo (Los Bots Votan 1 Vez Tras 5s)</h2>
+      <div class="row-controls">
+        <input type="text" id="pollQuestionInput" maxlength="120" placeholder="Pregunta (ej. ¿Qué evento activamos?)" value="¿Qué evento activamos ahora?" />
+        <input type="number" id="pollDurationInput" min="10" max="600" placeholder="Segundos" value="60" style="max-width:110px;" />
+        <input type="number" id="pollBotCountInput" min="1" max="500" placeholder="Bots (ej. 300)" value="300" style="max-width:120px;" />
+      </div>
+      <div class="row-controls">
+        <input type="text" id="pollOptionsInput" maxlength="180" placeholder="Opciones separadas por coma (ej. Crazy Hour, Danger, Christmas)" value="🤪 Crazy Hour, 💣 Danger, 🎄 Christmas" />
+        <button type="button" class="btn-green" id="startPollBtn">🗳️ Iniciar Votación</button>
+        <button type="button" class="btn-red" id="stopPollBtn">Cerrar</button>
+      </div>
+
+      <div class="results-box" id="pollResultsBox">
+        <div class="results-meta">
+          <span id="pollResultsStatus">Estado: Sin votación activa</span>
+          <span id="pollResultsBotsCount">Bots: 0 / 0 • Total: 0 votos</span>
+        </div>
+        <div id="pollResultsQuestion" style="font-size:0.88rem;font-weight:900;color:#fde047;"></div>
+        <div id="pollResultsBars" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <div id="pollResultsLastVoter" style="font-size:0.75rem;color:#cbd5e1;"></div>
+        <div class="row-controls" style="margin-top:4px;">
+          <button type="button" class="btn-green" id="applyWinningOptionBtn">⚡ Activar Opción Ganadora</button>
+          <button type="button" class="btn-red" id="clearPollResultsBtn">🗑️ Limpiar Resultados</button>
+        </div>
+      </div>
+    </section>
 
     <section class="panel-section">
       <h2>1. Eventos en Vivo (Aparecen abajo con emoji y duración)</h2>
@@ -314,12 +408,31 @@
     const CYCLE_DURATION_MS = 2 * 60 * 1000;
     const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
     const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
+    const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
     const MAX_CHEST_POOL = 1000000;
 
     const adminChestPoolEl = document.getElementById("adminChestPool");
     const adminDrawnMultEl = document.getElementById("adminDrawnMult");
     const adminCycleTimerEl = document.getElementById("adminCycleTimer");
     const adminLogEl = document.getElementById("adminLog");
+
+    const adminBroadcastInput = document.getElementById("adminBroadcastInput");
+    const sendAdminBroadcastBtn = document.getElementById("sendAdminBroadcastBtn");
+
+    const pollQuestionInput = document.getElementById("pollQuestionInput");
+    const pollDurationInput = document.getElementById("pollDurationInput");
+    const pollBotCountInput = document.getElementById("pollBotCountInput");
+    const pollOptionsInput = document.getElementById("pollOptionsInput");
+    const startPollBtn = document.getElementById("startPollBtn");
+    const stopPollBtn = document.getElementById("stopPollBtn");
+
+    const pollResultsStatusEl = document.getElementById("pollResultsStatus");
+    const pollResultsBotsCountEl = document.getElementById("pollResultsBotsCount");
+    const pollResultsQuestionEl = document.getElementById("pollResultsQuestion");
+    const pollResultsBarsEl = document.getElementById("pollResultsBars");
+    const pollResultsLastVoterEl = document.getElementById("pollResultsLastVoter");
+    const applyWinningOptionBtn = document.getElementById("applyWinningOptionBtn");
+    const clearPollResultsBtn = document.getElementById("clearPollResultsBtn");
 
     const luckMultInput = document.getElementById("luckMultInput");
     const luckSecInput = document.getElementById("luckSecInput");
@@ -353,6 +466,7 @@
     let currentPool = 35;
     let cycleStart = Number(localStorage.getItem(CYCLE_RESET_KEY)) || Date.now();
     let currentDrawn = Number(localStorage.getItem(CYCLE_MULT_KEY)) || 1;
+    let latestPollData = null;
     let currentEvents = {
       luckUntil: 0,
       luckMult: 1,
@@ -384,6 +498,71 @@
       adminLogEl.textContent = logText;
     }
 
+    function getWinningPollOption(pollObj) {
+      if (!pollObj || !Array.isArray(pollObj.options) || pollObj.options.length === 0) return null;
+      const votes = Array.isArray(pollObj.votes) ? pollObj.votes : [];
+      let bestIdx = 0;
+      let bestVotes = -1;
+      pollObj.options.forEach((_, idx) => {
+        const v = Number(votes[idx]) || 0;
+        if (v > bestVotes) {
+          bestVotes = v;
+          bestIdx = idx;
+        }
+      });
+      return { index: bestIdx, label: pollObj.options[bestIdx], votes: Math.max(0, bestVotes) };
+    }
+
+    function renderAdminPollResults(pollObj) {
+      latestPollData = pollObj && pollObj.question && Array.isArray(pollObj.options) ? pollObj : null;
+
+      if (!latestPollData) {
+        pollResultsStatusEl.textContent = "Estado: Sin votación registrada";
+        pollResultsBotsCountEl.textContent = "Bots: 0 / 0 • Total: 0 votos";
+        pollResultsQuestionEl.textContent = "";
+        pollResultsBarsEl.innerHTML = `<div style="font-size:0.78rem;color:#94a3b8;">Inicia una votación para ver los votos en vivo aquí.</div>`;
+        pollResultsLastVoterEl.textContent = "";
+        return;
+      }
+
+      const now = Date.now();
+      const remMs = Math.max(0, Number(latestPollData.endsAt || 0) - now);
+      const isOpen = remMs > 0;
+      pollResultsStatusEl.textContent = isOpen
+        ? `Estado: 🟢 En curso (${Math.ceil(remMs / 1000)}s restantes)`
+        : "Estado: ⏹️ Finalizada";
+
+      const targetBots = Number(latestPollData.botTargetCount) || 0;
+      const votedBots = Number(latestPollData.botsVotedCount) || 0;
+      const votesArr = latestPollData.options.map((_, i) => Number(latestPollData.votes?.[i]) || 0);
+      const totalVotes = votesArr.reduce((acc, n) => acc + n, 0);
+      const winner = getWinningPollOption(latestPollData);
+
+      pollResultsBotsCountEl.textContent = `Bots: ${votedBots} / ${targetBots} • Total: ${totalVotes} votos`;
+      pollResultsQuestionEl.textContent = `Pregunta: "${latestPollData.question}"`;
+
+      pollResultsBarsEl.innerHTML = latestPollData.options
+        .map((opt, idx) => {
+          const v = votesArr[idx];
+          const pct = totalVotes > 0 ? Math.round((v / totalVotes) * 100) : 0;
+          const isLeader = winner && winner.index === idx && totalVotes > 0;
+          return `
+            <div class="result-bar-item ${isLeader ? "leader" : ""}">
+              <div class="result-bar-fill" style="width:${pct}%"></div>
+              <div class="result-bar-content">
+                <span>${isLeader ? "🏆 " : "• "}${opt}</span>
+                <span>${v} votos (${pct}%)</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      pollResultsLastVoterEl.textContent = latestPollData.lastVoterText
+        ? `Último registro: ${latestPollData.lastVoterText}`
+        : "";
+    }
+
     function updateTimer() {
       const now = Date.now();
       if (now - cycleStart >= CYCLE_DURATION_MS) {
@@ -396,6 +575,9 @@
       const s = sec % 60;
       adminCycleTimerEl.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
       adminDrawnMultEl.textContent = `x${currentDrawn}`;
+      if (latestPollData) {
+        renderAdminPollResults(latestPollData);
+      }
     }
 
     onSnapshot(liveChestDocRef, (snap) => {
@@ -416,6 +598,163 @@
         cycleStart = d.adminCycleResetAt;
         localStorage.setItem(CYCLE_RESET_KEY, String(cycleStart));
       }
+      if (d.poll && typeof d.poll === "object") {
+        renderAdminPollResults(d.poll);
+      }
+    });
+
+    try {
+      const savedLocalPoll = localStorage.getItem(LOCAL_POLL_KEY);
+      if (savedLocalPoll) {
+        renderAdminPollResults(JSON.parse(savedLocalPoll));
+      }
+    } catch {
+      // ignorar
+    }
+
+    sendAdminBroadcastBtn.addEventListener("click", async () => {
+      const msg = (adminBroadcastInput.value || "").trim();
+      if (!msg) {
+        adminLogEl.textContent = "Escribe un mensaje antes de enviar el anuncio.";
+        return;
+      }
+      const now = Date.now();
+      const noticeId = `notice_${now}_${Math.random().toString(36).slice(2, 7)}`;
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          adminNotice: {
+            id: noticeId,
+            text: msg,
+            role: "ADMIN",
+            createdAt: now,
+            expiresAt: now + 10000
+          },
+          updatedAt: now
+        },
+        { merge: true }
+      );
+
+      adminBroadcastInput.value = "";
+      adminLogEl.textContent = `👑🤴 Anuncio de ADMIN enviado: "${msg}" (desaparece en 10s).`;
+    });
+
+    startPollBtn.addEventListener("click", async () => {
+      const q = (pollQuestionInput.value || "").trim();
+      const rawOpts = (pollOptionsInput.value || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 4);
+
+      if (!q || rawOpts.length < 2) {
+        adminLogEl.textContent = "Escribe una pregunta y al menos 2 opciones separadas por coma.";
+        return;
+      }
+
+      const secs = parseSeconds(pollDurationInput, 60);
+      const rawBots = Number(pollBotCountInput?.value);
+      const botTargetCount = Number.isFinite(rawBots)
+        ? Math.max(1, Math.min(500, Math.floor(rawBots)))
+        : 300;
+
+      const now = Date.now();
+      const pollObj = {
+        id: `poll_${now}_${Math.random().toString(36).slice(2, 6)}`,
+        question: q,
+        options: rawOpts,
+        votes: rawOpts.map(() => 0),
+        botTargetCount,
+        botsVotedCount: 0,
+        botsVotedDone: false,
+        startedAt: now,
+        endsAt: now + secs * 1000,
+        lastVoterText: `⏳ Esperando 5s para que voten los ${botTargetCount} bots (1 voto c/u)...`
+      };
+
+      try {
+        localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(pollObj));
+      } catch {
+        // ignorar
+      }
+
+      renderAdminPollResults(pollObj);
+
+      await setDoc(
+        liveChestDocRef,
+        {
+          poll: pollObj,
+          updatedAt: now
+        },
+        { merge: true }
+      );
+
+      adminLogEl.textContent = `🗳️ Votación iniciada por ${secs}s (${botTargetCount} bots votarán 1 vez tras 5s): "${q}".`;
+    });
+
+    stopPollBtn.addEventListener("click", async () => {
+      const closedPoll = {
+        id: `closed_${Date.now()}`,
+        question: "",
+        options: [],
+        votes: [],
+        endsAt: 0,
+        lastVoterText: ""
+      };
+      try {
+        localStorage.setItem(LOCAL_POLL_KEY, JSON.stringify(closedPoll));
+      } catch {
+        // ignorar
+      }
+      renderAdminPollResults(null);
+      await setDoc(liveChestDocRef, { poll: closedPoll, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = "🗳️ Votación cerrada.";
+    });
+
+    applyWinningOptionBtn.addEventListener("click", async () => {
+      const winner = getWinningPollOption(latestPollData);
+      if (!winner) {
+        adminLogEl.textContent = "No hay una opción ganadora disponible todavía.";
+        return;
+      }
+
+      const normalized = winner.label.toLowerCase();
+      const secs = 60;
+      if (normalized.includes("crazy")) {
+        await pushEventsToCloud(
+          { crazyUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Crazy Hour activado por ${secs}s.`
+        );
+      } else if (normalized.includes("danger")) {
+        await pushEventsToCloud(
+          { dangerUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger activado por ${secs}s.`
+        );
+      } else if (normalized.includes("christmas") || normalized.includes("navidad")) {
+        await pushEventsToCloud(
+          { christmasUntil: Date.now() + secs * 1000 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Christmas activado por ${secs}s.`
+        );
+      } else if (normalized.includes("luck") || normalized.includes("suerte")) {
+        await pushEventsToCloud(
+          { luckUntil: Date.now() + secs * 1000, luckMult: 25 },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Luck x25 activado por ${secs}s.`
+        );
+      } else {
+        adminLogEl.textContent = `🏆 Opción ganadora actual: "${winner.label}" con ${winner.votes} votos.`;
+      }
+    });
+
+    clearPollResultsBtn.addEventListener("click", async () => {
+      try {
+        localStorage.removeItem(LOCAL_POLL_KEY);
+      } catch {
+        // ignorar
+      }
+      await setDoc(liveChestDocRef, { poll: null, updatedAt: Date.now() }, { merge: true });
+      renderAdminPollResults(null);
+      adminLogEl.textContent = "🗑️ Resultados de votación limpiados.";
     });
 
     activateLuckEventBtn.addEventListener("click", async () => {
