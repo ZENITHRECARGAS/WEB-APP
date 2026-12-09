@@ -76,10 +76,196 @@
       font-size: 0.9rem;
     }
 
+    .game-layout {
+      width: 100%;
+      max-width: 1160px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(275px, 0.85fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chest-card,
+    .leaderboard-card {
+      background: linear-gradient(180deg, rgba(33, 12, 44, 0.92) 0%, rgba(20, 8, 28, 0.96) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chest-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chest-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chest-icon {
+      font-size: 1.35rem;
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+
+    .chest-icon.chest-pop {
+      animation: chestBounce 0.65s ease 2;
+    }
+
+    @keyframes chestBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.25) rotate(-8deg); }
+      70% { transform: scale(1.2) rotate(8deg); }
+    }
+
+    .chest-pool-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chest-pool-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .chest-pool-amount {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.45);
+      text-align: right;
+    }
+
+    .chest-rule-note {
+      font-size: 0.7rem;
+      color: #fcd34d;
+      opacity: 0.92;
+    }
+
+    .activity-ticker {
+      font-size: 0.75rem;
+      color: #e9d5ff;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 9px;
+      padding: 6px 8px;
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+      line-height: 1.25;
+    }
+
+    .leaderboard-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .luck-pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid #fde047;
+      color: #fef08a;
+      font-weight: 800;
+      display: none;
+    }
+
+    .luck-pill.active {
+      display: inline-block;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .leader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+    }
+
+    .leader-row.is-player {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .leader-name-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .leader-name {
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .leader-tag {
+      font-size: 0.64rem;
+      color: #d8b4fe;
+    }
+
+    .leader-stats {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 900;
+    }
+
+    .delta-pos {
+      color: #4ade80;
+      font-size: 0.72rem;
+    }
+
+    .delta-neg {
+      color: #f87171;
+      font-size: 0.72rem;
+    }
+
     .slot-machine-shell {
       position: relative;
       width: 100%;
-      max-width: 820px;
       border-radius: 20px;
       padding: 12px 14px 10px;
       background:
@@ -89,10 +275,16 @@
       display: flex;
       flex-direction: column;
       gap: 9px;
+      overflow: hidden;
     }
 
     .slot-machine-shell.win-pulse {
       animation: cabinetWinPulse 0.75s ease-in-out 2;
+    }
+
+    .slot-machine-shell.jackpot-active {
+      border-color: #fde047;
+      animation: jackpotAura 0.45s ease-in-out infinite alternate;
     }
 
     @keyframes cabinetWinPulse {
@@ -101,6 +293,101 @@
       }
       50% {
         box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 28px rgba(74, 222, 128, 0.85);
+      }
+    }
+
+    @keyframes jackpotAura {
+      from {
+        box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 0 42px rgba(244, 63, 94, 0.45);
+      }
+      to {
+        box-shadow: 0 0 36px rgba(74, 222, 128, 0.9), 0 0 60px rgba(250, 204, 21, 0.75);
+      }
+    }
+
+    .jackpot-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle, rgba(126, 34, 206, 0.74) 0%, rgba(15, 5, 24, 0.92) 75%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .jackpot-banner.show {
+      display: flex;
+      animation: fadeJackpot 0.35s ease;
+    }
+
+    @keyframes fadeJackpot {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .jackpot-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px 28px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #4c0519 0%, #2e1065 100%);
+      border: 3px solid #fde047;
+      box-shadow: 0 0 45px rgba(250, 204, 21, 0.85);
+      animation: jackpotZoom 0.55s ease infinite alternate;
+      max-width: 92vw;
+    }
+
+    @keyframes jackpotZoom {
+      from { transform: scale(1) rotate(-1deg); }
+      to { transform: scale(1.05) rotate(1deg); }
+    }
+
+    .jackpot-kicker {
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #fde047;
+    }
+
+    .jackpot-heading {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 4px 0;
+      background: linear-gradient(90deg, #fde047, #4ade80, #38bdf8, #fde047);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .jackpot-winner {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #fef08a;
+      margin-bottom: 6px;
+    }
+
+    .jackpot-amount {
+      font-size: 2.15rem;
+      font-weight: 900;
+      color: #4ade80;
+      text-shadow: 0 4px 18px rgba(74, 222, 128, 0.7);
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -18px;
+      width: 10px;
+      height: 16px;
+      border-radius: 3px;
+      animation: fallConfetti linear forwards;
+    }
+
+    @keyframes fallConfetti {
+      to {
+        transform: translateY(105dvh) rotate(720deg);
+        opacity: 0.95;
       }
     }
 
@@ -125,7 +412,7 @@
     }
 
     .big-win-badge .bw-title {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 900;
       letter-spacing: 0.05em;
       color: #fde047;
@@ -133,7 +420,7 @@
     }
 
     .big-win-badge .bw-mult {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 900;
       color: #4ade80;
     }
@@ -142,7 +429,7 @@
       flex: 1;
       min-width: 190px;
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: #fef08a;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
@@ -315,6 +602,7 @@
       display: flex;
       flex-direction: column;
       line-height: 1.15;
+      gap: 2px;
     }
 
     .meter-label {
@@ -329,6 +617,24 @@
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .bet-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1.5px solid #fde047;
+      background: #240c36;
+      color: #fde047;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .bet-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .meter-val.points-accent {
@@ -554,6 +860,16 @@
       cursor: pointer;
     }
 
+    @media (max-width: 900px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .leaderboard-list {
+        max-height: 210px;
+      }
+    }
+
     @media (max-width: 600px) {
       body {
         padding: 6px;
@@ -564,6 +880,14 @@
         padding: 10px 10px 8px;
         border-radius: 16px;
         gap: 7px;
+      }
+
+      .jackpot-heading {
+        font-size: 1.45rem;
+      }
+
+      .jackpot-amount {
+        font-size: 1.65rem;
       }
 
       .top-banner {
@@ -688,69 +1012,127 @@
     <a class="blocked-link-btn" href="minijuego.html">Ir a Minijuego</a>
   </section>
 
-  <main class="slot-machine-shell" id="slotApp">
-    <div class="top-banner">
-      <div class="big-win-badge">
-        <span class="bw-title">BIG WIN</span>
-        <span class="bw-mult">x25</span>
-      </div>
-      <div class="banner-callout" id="bannerCallout">
-        1 punto por giro • 5 líneas (ambos sentidos) + Wild + Scatter
-      </div>
-      <button type="button" class="risk-trigger-btn" id="riskBtn" disabled>🎡 RULETA</button>
+  <div class="jackpot-banner" id="jackpotBanner">
+    <div class="jackpot-box">
+      <div class="jackpot-kicker">🎉 ¡FIESTA DEL COFRE! 🎉</div>
+      <div class="jackpot-heading" id="jackpotHeading">¡COFRE GANADO!</div>
+      <div class="jackpot-winner" id="jackpotWinner">Ganador: Usuario</div>
+      <div class="jackpot-amount" id="jackpotAmount">+0 PTS</div>
     </div>
+  </div>
 
-    <div class="cabinet-frame">
-      <div class="cabinet-inner">
-        <div class="multiplier-ladder" id="multiplierLadder">
-          <div class="mult-step active" data-mult="1">x1</div>
-          <div class="mult-step" data-mult="3">x3</div>
-          <div class="mult-step" data-mult="5">x5</div>
-          <div class="mult-step" data-mult="10">x10</div>
-          <div class="mult-step" data-mult="15">x15</div>
-          <div class="mult-step" data-mult="25">x25</div>
+  <div class="game-layout" id="gameLayout">
+    <main class="slot-machine-shell" id="slotApp">
+      <div class="top-banner">
+        <div class="big-win-badge">
+          <span class="bw-title">COFRE MÁX</span>
+          <span class="bw-mult">1.000.000</span>
         </div>
-
-        <div class="reels-board" id="reelsBoard">
-          <div class="reel-col" data-reel="0"><div class="reel-strip"></div></div>
-          <div class="reel-col" data-reel="1"><div class="reel-strip"></div></div>
-          <div class="reel-col" data-reel="2"><div class="reel-strip"></div></div>
-          <div class="reel-col" data-reel="3"><div class="reel-strip"></div></div>
-          <div class="reel-col" data-reel="4"><div class="reel-strip"></div></div>
+        <div class="banner-callout" id="bannerCallout">
+          Guardado local • Apuesta 5–90 o MÁX • 5 líneas
         </div>
-      </div>
-    </div>
-
-    <div class="controls-dock">
-      <div class="left-meters">
-        <button type="button" class="icon-btn" id="paytableBtn" title="Tabla de pagos y reglas">☰</button>
-        <div class="meter-box">
-          <span class="meter-label">COSTO GIRO</span>
-          <span class="meter-val points-accent" id="costVal">1 PT</span>
-        </div>
+        <button type="button" class="risk-trigger-btn" id="riskBtn" disabled>🎡 RULETA</button>
       </div>
 
-      <div class="spin-cluster">
-        <button type="button" class="round-btn" id="autoBtn" title="Giro automático">AUTO</button>
-        <button type="button" class="spin-main-btn" id="spinBtn" title="Girar (-1 punto)">➤</button>
-        <button type="button" class="round-btn" id="turboBtn" title="Modo turbo">⚡</button>
+      <div class="cabinet-frame">
+        <div class="cabinet-inner">
+          <div class="multiplier-ladder" id="multiplierLadder">
+            <div class="mult-step active" data-mult="1">x1</div>
+            <div class="mult-step" data-mult="3">x3</div>
+            <div class="mult-step" data-mult="5">x5</div>
+            <div class="mult-step" data-mult="10">x10</div>
+            <div class="mult-step" data-mult="15">x15</div>
+            <div class="mult-step" data-mult="25">x25</div>
+          </div>
+
+          <div class="reels-board" id="reelsBoard">
+            <div class="reel-col" data-reel="0"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="1"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="2"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="3"><div class="reel-strip"></div></div>
+            <div class="reel-col" data-reel="4"><div class="reel-strip"></div></div>
+          </div>
+        </div>
       </div>
 
-      <div class="right-meters">
-        <div class="meter-box">
-          <span class="meter-label">PREMIO</span>
-          <span class="meter-val win-accent" id="winVal">0 PTS</span>
+      <div class="controls-dock">
+        <div class="left-meters">
+          <button type="button" class="icon-btn" id="paytableBtn" title="Tabla de pagos y reglas">☰</button>
+          <div class="meter-box">
+            <span class="meter-label">APOSTAR</span>
+            <select id="betSelect" class="bet-select" title="Selecciona cuánto apostar">
+              <option value="5">5 PTS</option>
+              <option value="10">10 PTS</option>
+              <option value="15">15 PTS</option>
+              <option value="30">30 PTS</option>
+              <option value="40">40 PTS</option>
+              <option value="50">50 PTS</option>
+              <option value="60">60 PTS</option>
+              <option value="70">70 PTS</option>
+              <option value="80">80 PTS</option>
+              <option value="90">90 PTS</option>
+              <option value="max">MÁX</option>
+            </select>
+          </div>
+          <div class="meter-box">
+            <span class="meter-label">COSTO GIRO</span>
+            <span class="meter-val points-accent" id="costVal">5 PTS</span>
+          </div>
         </div>
-        <div class="meter-box">
-          <span class="meter-label">PUNTOS</span>
-          <span class="meter-val points-accent" id="pointsVal">0 PTS</span>
-        </div>
-        <button type="button" class="icon-btn" id="soundBtn" title="Sonido y música">🔊</button>
-      </div>
-    </div>
 
-    <div class="status-toast" id="statusToast"></div>
-  </main>
+        <div class="spin-cluster">
+          <button type="button" class="round-btn" id="autoBtn" title="Giro automático">AUTO</button>
+          <button type="button" class="spin-main-btn" id="spinBtn" title="Girar">➤</button>
+          <button type="button" class="round-btn" id="turboBtn" title="Modo turbo">⚡</button>
+        </div>
+
+        <div class="right-meters">
+          <div class="meter-box">
+            <span class="meter-label">PREMIO</span>
+            <span class="meter-val win-accent" id="winVal">0 PTS</span>
+          </div>
+          <div class="meter-box">
+            <span class="meter-label">PUNTOS</span>
+            <span class="meter-val points-accent" id="pointsVal">0 PTS</span>
+          </div>
+          <button type="button" class="icon-btn" id="soundBtn" title="Sonido y música">🔊</button>
+        </div>
+      </div>
+
+      <div class="status-toast" id="statusToast"></div>
+    </main>
+
+    <aside class="side-column">
+      <section class="chest-card">
+        <div class="chest-header">
+          <span class="chest-title">
+            <span class="chest-icon" id="chestIcon">🧰</span>
+            <span>COFRE ACUMULADO</span>
+          </span>
+          <span class="luck-pill" id="luckBadge">BUENA RACHA</span>
+        </div>
+
+        <div class="chest-pool-box">
+          <span class="chest-pool-label">MÁX. 1.000.000 PTS</span>
+          <span class="chest-pool-amount" id="chestPoolVal">35 PTS</span>
+        </div>
+
+        <div class="chest-rule-note">Bots apuestan casi siempre 30–40 PTS • 5 Cofres = Cofre.</div>
+
+        <div class="activity-ticker" id="activityTicker">
+          👤 Jugadores locales listos para girar...
+        </div>
+      </section>
+
+      <section class="leaderboard-card">
+        <div class="leaderboard-title">
+          <span>🏆 CLASIFICACIÓN</span>
+          <span style="font-size:0.7rem;color:#cbd5e1;">Ganado / Perdido</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"></div>
+      </section>
+    </aside>
+  </div>
 
   <div class="info-overlay" id="winChoiceModal">
     <div class="info-card">
@@ -765,7 +1147,7 @@
 
   <div class="info-overlay" id="paytableModal">
     <div class="info-card">
-      <h3>Tabla de Pagos (en Puntos • 1 Giro = 1 PT)</h3>
+      <h3>Tabla de Pagos (Base por 5 PTS • Escala con tu apuesta)</h3>
       <div class="info-list" id="paytableContent"></div>
       <div class="modal-actions">
         <button type="button" class="btn-gold" id="closePaytableBtn">Cerrar</button>
@@ -799,6 +1181,7 @@
     import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const blockedScreen = document.getElementById("blockedScreen");
+    const gameLayoutEl = document.getElementById("gameLayout");
     const slotAppEl = document.getElementById("slotApp");
 
     const params = new URLSearchParams(window.location.search);
@@ -808,7 +1191,7 @@
       params.get("desde") === "minijuego";
 
     if (!launchedFromMinijuego) {
-      slotAppEl.style.display = "none";
+      gameLayoutEl.style.display = "none";
       blockedScreen.classList.add("active");
     } else {
       const firebaseConfig = {
@@ -825,12 +1208,42 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
 
-      const TEST_POINTS_KEY = "hub_minijuegos_test_points_v1";
-      const DEFAULT_TEST_POINTS = 59;
-      const SPIN_COST_POINTS = 1;
+      const LUCKY_ACCOUNT_EMAIL = "delrosarioandy63@gmail.com";
+      const LOCAL_POINTS_KEY = "hub_minijuegos_local_points_v2";
+      const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v3";
+      const CHEST_STORAGE_KEY = "hub_minijuegos_chest_pool_v1";
+      const DEFAULT_TEST_POINTS = 35;
+      const DEFAULT_CHEST_POOL = 35;
+      const MAX_CHEST_POOL = 1000000;
+      const BASE_PAYTABLE_BET = 5;
       const MULTIPLIERS = [1, 3, 5, 10, 15, 25];
       const COLS = 5;
       const ROWS = 3;
+
+      function readParentPoints() {
+        try {
+          if (window.parent && window.parent !== window) {
+            const p = window.parent;
+            const candidates = [p.points, p.userPoints, p.currentPoints, p.gamePoints];
+            for (const c of candidates) {
+              if (typeof c === "number" && Number.isFinite(c) && c >= 0) {
+                return Math.floor(c);
+              }
+            }
+            const pill = p.document?.getElementById("playPointsPill");
+            if (pill?.textContent) {
+              const match = pill.textContent.match(/-?\d[\d.,]*/);
+              if (match) {
+                const parsed = Number(match[0].replace(/[.,]/g, ""));
+                if (Number.isFinite(parsed) && parsed >= 0) return Math.floor(parsed);
+              }
+            }
+          }
+        } catch {
+          // ignorar si no es accesible
+        }
+        return null;
+      }
 
       const PAYLINES = [
         [1, 1, 1, 1, 1],
@@ -842,14 +1255,42 @@
 
       const SYMBOLS = [
         {
+          id: "diamond",
+          name: "DIAMANTE MAYOR",
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 2,
+          luckyWeight: 6,
+          points3: 25,
+          points4: 150,
+          points5: 1000,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#311042" stroke="#fde047" stroke-width="2.5"/><polygon points="20,16 44,16 54,28 32,52 10,28" fill="#38bdf8" stroke="#fef08a" stroke-width="2"/><polygon points="20,16 32,28 44,16" fill="#bae6fd"/><text x="32" y="56" text-anchor="middle" font-size="8" font-weight="900" fill="#fde047">MAYOR</text></svg>`
+        },
+        {
+          id: "chest",
+          name: "COFRE (5 en línea = Cofre)",
+          isWild: false,
+          isScatter: false,
+          isChest: true,
+          weight: 2.2,
+          luckyWeight: 9,
+          points3: 4,
+          points4: 18,
+          points5: 80,
+          svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#451a03" stroke="#fbbf24" stroke-width="2.5"/><rect x="14" y="24" width="36" height="24" rx="5" fill="#d97706" stroke="#fde68a" stroke-width="2"/><path d="M14 26 C14 16 50 16 50 26 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="2"/><rect x="28" y="28" width="8" height="12" rx="2" fill="#fde047"/></svg>`
+        },
+        {
           id: "wild",
           name: "WILD (Campana)",
           isWild: true,
           isScatter: false,
+          isChest: false,
           weight: 3,
-          points3: 6,
-          points4: 30,
-          points5: 400,
+          luckyWeight: 7,
+          points3: 10,
+          points4: 50,
+          points5: 500,
           svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#16a34a" stroke="#86efac" stroke-width="2.5"/><path d="M20 38 C20 22 25 16 32 16 C39 16 44 22 44 38 L48 43 H16 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><circle cx="32" cy="46" r="4.5" fill="#f97316"/><text x="32" y="55" text-anchor="middle" font-size="9" font-weight="900" fill="#fde047">WILD</text></svg>`
         },
         {
@@ -857,29 +1298,74 @@
           name: "SCATTER (Estrella)",
           isWild: false,
           isScatter: true,
+          isChest: false,
           weight: 4,
-          points3: 2,
-          points4: 10,
-          points5: 50,
+          luckyWeight: 6,
+          points3: 5,
+          points4: 25,
+          points5: 250,
           svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#dc2626" stroke="#fca5a5" stroke-width="2.5"/><polygon points="32,12 37,25 51,26 40,35 43,49 32,41 21,49 24,35 13,26 27,25" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/><text x="32" y="55" text-anchor="middle" font-size="8.5" font-weight="900" fill="#fde047">SCATTER</text></svg>`
         },
         {
           id: "seven",
-          name: "7",
+          name: "7 Dorado",
           isWild: false,
           isScatter: false,
+          isChest: false,
           weight: 5,
-          points3: 3,
-          points4: 16,
-          points5: 200,
+          luckyWeight: 8,
+          points3: 6,
+          points4: 35,
+          points5: 350,
           svg: `<svg viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/><path d="M17 17 H47 L31 49 H22 L36 24 H17 Z" fill="#fde047" stroke="#ea580c" stroke-width="2.5" stroke-linejoin="round"/></svg>`
+        },
+        {
+          id: "pineapple",
+          name: "Piña",
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 7,
+          luckyWeight: 9,
+          points3: 4,
+          points4: 18,
+          points5: 160,
+          svg: `<svg viewBox="0 0 64 64"><path d="M32 6 L24 18 L32 15 L40 18 Z" fill="#16a34a"/><path d="M20 12 L16 20 L25 19 Z" fill="#22c55e"/><path d="M44 12 L48 20 L39 19 Z" fill="#22c55e"/><ellipse cx="32" cy="38" rx="15" ry="19" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M21 28 L43 46 M43 28 L21 46 M19 38 L45 38" stroke="#d97706" stroke-width="2"/></svg>`
+        },
+        {
+          id: "strawberry",
+          name: "Fresa",
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 9,
+          luckyWeight: 10,
+          points3: 3,
+          points4: 14,
+          points5: 120,
+          svg: `<svg viewBox="0 0 64 64"><path d="M16 24 C16 17 48 17 48 24 C50 38 40 53 32 55 C24 53 14 38 16 24 Z" fill="#f43f5e" stroke="#be123c" stroke-width="2"/><path d="M22 18 L32 23 L42 18 L35 13 L29 13 Z" fill="#22c55e"/><circle cx="26" cy="31" r="1.8" fill="#fef08a"/><circle cx="38" cy="31" r="1.8" fill="#fef08a"/><circle cx="32" cy="39" r="1.8" fill="#fef08a"/><circle cx="28" cy="46" r="1.8" fill="#fef08a"/><circle cx="36" cy="46" r="1.8" fill="#fef08a"/></svg>`
+        },
+        {
+          id: "cherry",
+          name: "Cereza",
+          isWild: false,
+          isScatter: false,
+          isChest: false,
+          weight: 11,
+          luckyWeight: 11,
+          points3: 2,
+          points4: 10,
+          points5: 80,
+          svg: `<svg viewBox="0 0 64 64"><path d="M22 38 Q26 16 44 12 Q34 22 42 40" stroke="#16a34a" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="21" cy="43" r="10" fill="#dc2626" stroke="#991b1b" stroke-width="2"/><circle cx="43" cy="44" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><circle cx="18" cy="40" r="2.8" fill="#fca5a5"/><circle cx="40" cy="41" r="2.8" fill="#fca5a5"/></svg>`
         },
         {
           id: "raspberry",
           name: "Frambuesa",
           isWild: false,
           isScatter: false,
-          weight: 8,
+          isChest: false,
+          weight: 10,
+          luckyWeight: 10,
           points3: 2,
           points4: 8,
           points5: 90,
@@ -890,10 +1376,12 @@
           name: "Plátano",
           isWild: false,
           isScatter: false,
-          weight: 16,
+          isChest: false,
+          weight: 14,
+          luckyWeight: 12,
           points3: 1,
-          points4: 2,
-          points5: 10,
+          points4: 4,
+          points5: 25,
           svg: `<svg viewBox="0 0 64 64"><path d="M14 44 C26 48 44 36 49 14 C52 24 46 48 24 52 C17 53 12 49 14 44 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M47 12 L52 10 L51 15 Z" fill="#78350f"/></svg>`
         },
         {
@@ -901,10 +1389,12 @@
           name: "Uva",
           isWild: false,
           isScatter: false,
-          weight: 22,
+          isChest: false,
+          weight: 18,
+          luckyWeight: 14,
           points3: 1,
-          points4: 2,
-          points5: 6,
+          points4: 3,
+          points5: 15,
           svg: `<svg viewBox="0 0 64 64"><circle cx="24" cy="20" r="8" fill="#9333ea"/><circle cx="38" cy="20" r="8" fill="#7e22ce"/><circle cx="18" cy="31" r="8" fill="#a855f7"/><circle cx="31" cy="31" r="8.5" fill="#9333ea"/><circle cx="44" cy="31" r="8" fill="#6b21a8"/><circle cx="24" cy="42" r="8" fill="#7e22ce"/><circle cx="37" cy="42" r="8" fill="#6b21a8"/><circle cx="31" cy="52" r="7.5" fill="#581c87"/><path d="M31 14 Q36 5 46 8" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="42" cy="11" rx="7" ry="4" fill="#22c55e"/></svg>`
         },
         {
@@ -912,13 +1402,45 @@
           name: "Sandía",
           isWild: false,
           isScatter: false,
-          weight: 26,
+          isChest: false,
+          weight: 20,
+          luckyWeight: 14,
           points3: 1,
-          points4: 1,
-          points5: 4,
+          points4: 2,
+          points5: 10,
           svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="22" ry="16" fill="#22c55e" stroke="#14532d" stroke-width="2"/><path d="M16 24 Q20 34 16 44 M26 19 Q30 34 26 49 M38 19 Q42 34 38 49 M48 24 Q44 34 48 44" stroke="#15803d" stroke-width="3.5" fill="none"/><path d="M29 18 Q32 10 38 12" stroke="#16a34a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`
         }
       ];
+
+      const BOT_FIRST_NAMES = [
+        "Mateo", "Valen", "Diego", "Sofi", "Lucas", "Camila", "Nico", "Vale",
+        "Adrian", "Keyla", "Sebas", "Mia", "Thiago", "Isabella", "Emiliano", "Luna",
+        "Joaquin", "Abril", "Gabriel", "Elena", "Kevin", "Danilo", "Ariana", "Samuel",
+        "Renata", "Gael", "Zoe", "Bastian", "Paula", "Jhostin", "Melany", "Cristian"
+      ];
+
+      const BOT_SUFFIXES = [
+        "R88", "24", "K9", "77", "M12", "V5", "Z31", "P90",
+        "44", "18", "X", "Pro", "VIP", "GO", "7", "99",
+        "EC", "YT", "LP", "HD", "04", "16", "23", "81"
+      ];
+
+      function generateRandomBotName(usedSet) {
+        for (let attempt = 0; attempt < 40; attempt++) {
+          const base = BOT_FIRST_NAMES[Math.floor(Math.random() * BOT_FIRST_NAMES.length)];
+          const useNumOnly = Math.random() < 0.45;
+          const tail = useNumOnly
+            ? String(10 + Math.floor(Math.random() * 890))
+            : `${BOT_SUFFIXES[Math.floor(Math.random() * BOT_SUFFIXES.length)]}${Math.random() < 0.5 ? Math.floor(Math.random() * 99) : ""}`;
+          const sep = Math.random() < 0.65 ? "_" : "";
+          const candidate = `${base}${sep}${tail}`;
+          if (!usedSet.has(candidate)) {
+            usedSet.add(candidate);
+            return candidate;
+          }
+        }
+        return `Jugador_${Math.floor(1000 + Math.random() * 9000)}`;
+      }
 
       const WHEEL_1_SECTORS = [
         { id: "none", label: "Nada", type: "none", weight: 76, color: "#4b5563" },
@@ -936,11 +1458,16 @@
         { id: "x20", label: "x20", type: "mult", mult: 20, weight: 1.5, color: "#be123c" }
       ];
 
-      const TOTAL_WEIGHT = SYMBOLS.reduce((acc, s) => acc + s.weight, 0);
-
+      const initialParentPts = readParentPoints();
       let userMode = "loading";
       let googleUid = "";
-      let points = 0;
+      let userEmail = "";
+      let isLuckyAccount = false;
+      let points = initialParentPts !== null ? initialParentPts : DEFAULT_TEST_POINTS;
+      let lastSyncedFirestorePoints = null;
+      let selectedBetOption = "5";
+      let playerNetDelta = 0;
+      let chestPool = DEFAULT_CHEST_POOL;
       let multIndex = 0;
       let lastWinPoints = 0;
       let pendingWinPoints = 0;
@@ -958,9 +1485,65 @@
       let riskPoints = 0;
       let riskSpinning = false;
       let currentWheelDeg = 0;
+      let jackpotTimer = null;
+
+      function formatPts(val) {
+        return `${Math.max(0, Math.floor(Number(val) || 0)).toLocaleString("es-ES")} PTS`;
+      }
+
+      function getCurrentSpinCost() {
+        if (points <= 0) return 0;
+        if (selectedBetOption === "max") {
+          return Math.max(1, Math.floor(points));
+        }
+        const fixed = Number(selectedBetOption) || 5;
+        return Math.min(Math.floor(points), Math.max(1, fixed));
+      }
+
+      function createFreshBots(count = 6) {
+        const used = new Set();
+        return Array.from({ length: count }, (_, idx) => {
+          const name = generateRandomBotName(used);
+          const startPts = 180 + Math.floor(Math.random() * 620);
+          const delta = Math.floor(Math.random() * 40) - 20;
+          return {
+            id: `player_${idx}`,
+            name,
+            points: Math.max(60, startPts + delta),
+            lastDelta: delta
+          };
+        });
+      }
+
+      function loadLocalBots() {
+        try {
+          const raw = localStorage.getItem(LOCAL_BOTS_KEY);
+          if (!raw) {
+            const fresh = createFreshBots(6);
+            localStorage.setItem(LOCAL_BOTS_KEY, JSON.stringify(fresh));
+            return fresh;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch {
+          // ignorar error de lectura local
+        }
+        return createFreshBots(6);
+      }
+
+      function saveLocalBots() {
+        try {
+          localStorage.setItem(LOCAL_BOTS_KEY, JSON.stringify(simulatedPlayers));
+        } catch {
+          // ignorar si no hay espacio
+        }
+      }
+
+      let simulatedPlayers = loadLocalBots();
 
       const ladderSteps = Array.from(document.querySelectorAll("#multiplierLadder .mult-step"));
       const reelCols = Array.from(document.querySelectorAll("#reelsBoard .reel-col"));
+      const betSelectEl = document.getElementById("betSelect");
       const costValEl = document.getElementById("costVal");
       const winValEl = document.getElementById("winVal");
       const pointsValEl = document.getElementById("pointsVal");
@@ -972,6 +1555,17 @@
       const soundBtn = document.getElementById("soundBtn");
       const paytableBtn = document.getElementById("paytableBtn");
       const riskBtn = document.getElementById("riskBtn");
+
+      const chestPoolValEl = document.getElementById("chestPoolVal");
+      const chestIconEl = document.getElementById("chestIcon");
+      const activityTickerEl = document.getElementById("activityTicker");
+      const leaderboardListEl = document.getElementById("leaderboardList");
+      const luckBadgeEl = document.getElementById("luckBadge");
+
+      const jackpotBannerEl = document.getElementById("jackpotBanner");
+      const jackpotHeadingEl = document.getElementById("jackpotHeading");
+      const jackpotWinnerEl = document.getElementById("jackpotWinner");
+      const jackpotAmountEl = document.getElementById("jackpotAmount");
 
       const winChoiceModal = document.getElementById("winChoiceModal");
       const winChoiceAmountEl = document.getElementById("winChoiceAmount");
@@ -1080,9 +1674,216 @@
         });
       }
 
+      function sfxPartyChestCelebration() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0].forEach((n, idx) => {
+          playTone(n, 0.28, "sawtooth", 0.085, idx * 0.075);
+          playTone(n * 0.5, 0.32, "triangle", 0.1, idx * 0.075);
+        });
+      }
+
       function sfxLose() {
         playTone(230, 0.18, "sawtooth", 0.06, 0);
         playTone(150, 0.24, "sawtooth", 0.06, 0.12);
+      }
+
+      function spawnConfettiBurst(count = 52) {
+        const colors = ["#fde047", "#4ade80", "#38bdf8", "#f472b6", "#fb923c", "#a78bfa"];
+        jackpotBannerEl.querySelectorAll(".confetti-piece").forEach((el) => el.remove());
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.width = `${8 + Math.random() * 8}px`;
+          piece.style.height = `${12 + Math.random() * 10}px`;
+          piece.style.animationDuration = `${1.3 + Math.random() * 1.5}s`;
+          piece.style.animationDelay = `${Math.random() * 0.45}s`;
+          jackpotBannerEl.appendChild(piece);
+        }
+      }
+
+      function triggerPartyAnimation(amount, winnerLabel, titleText = "¡COFRE GANADO!") {
+        sfxPartyChestCelebration();
+        slotAppEl.classList.add("jackpot-active");
+        jackpotHeadingEl.textContent = titleText;
+        jackpotWinnerEl.textContent = winnerLabel;
+        jackpotAmountEl.textContent = `+${amount.toLocaleString("es-ES")} PTS`;
+        spawnConfettiBurst(54);
+        jackpotBannerEl.classList.add("show");
+
+        if (jackpotTimer) clearTimeout(jackpotTimer);
+        jackpotTimer = setTimeout(() => {
+          jackpotBannerEl.classList.remove("show");
+          slotAppEl.classList.remove("jackpot-active");
+        }, 2600);
+      }
+
+      function pulseChest() {
+        chestIconEl.classList.remove("chest-pop");
+        void chestIconEl.offsetWidth;
+        chestIconEl.classList.add("chest-pop");
+      }
+
+      function loadChestPool() {
+        const raw = localStorage.getItem(CHEST_STORAGE_KEY);
+        const parsed = raw === null ? DEFAULT_CHEST_POOL : Number(raw);
+        chestPool = Number.isFinite(parsed) && parsed >= 0
+          ? Math.min(MAX_CHEST_POOL, Math.floor(parsed))
+          : DEFAULT_CHEST_POOL;
+        chestPoolValEl.textContent = formatPts(chestPool);
+      }
+
+      function addPointsToChest(spentPts) {
+        const add = Math.max(0, Math.floor(spentPts));
+        chestPool = Math.min(MAX_CHEST_POOL, chestPool + add);
+        localStorage.setItem(CHEST_STORAGE_KEY, String(chestPool));
+        chestPoolValEl.textContent = formatPts(chestPool);
+        pulseChest();
+      }
+
+      function claimChestPool() {
+        const wonFromChest = chestPool;
+        chestPool = 5;
+        localStorage.setItem(CHEST_STORAGE_KEY, String(chestPool));
+        chestPoolValEl.textContent = formatPts(chestPool);
+        pulseChest();
+        return wonFromChest;
+      }
+
+      function renderLeaderboard() {
+        const playerName = userEmail ? userEmail.split("@")[0] : "Tú (Local)";
+        const entries = [
+          {
+            name: playerName,
+            isPlayer: true,
+            points,
+            lastDelta: playerNetDelta
+          },
+          ...simulatedPlayers.map((p) => ({
+            name: p.name,
+            isPlayer: false,
+            points: p.points,
+            lastDelta: p.lastDelta
+          }))
+        ].sort((a, b) => b.points - a.points);
+
+        leaderboardListEl.innerHTML = entries
+          .map((item, index) => {
+            const deltaStr =
+              item.lastDelta > 0
+                ? `<span class="delta-pos">+${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
+                : item.lastDelta < 0
+                ? `<span class="delta-neg">${item.lastDelta.toLocaleString("es-ES")} PTS</span>`
+                : `<span style="color:#cbd5e1;font-size:0.7rem;">0 PTS</span>`;
+
+            return `
+              <div class="leader-row ${item.isPlayer ? "is-player" : ""}">
+                <div class="leader-name-wrap">
+                  <span class="leader-name">#${index + 1} 👤 ${item.name}</span>
+                  <span class="leader-tag">${item.isPlayer ? "Tú" : "Bot local"}</span>
+                </div>
+                <div class="leader-stats">
+                  <div>${item.points.toLocaleString("es-ES")} PTS</div>
+                  <div>${deltaStr}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function hasFiveChestLineOnGrid(grid) {
+        for (const rowsPattern of PAYLINES) {
+          const lineSyms = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
+          if (lineSyms.every((sym) => sym.isChest)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function buildFiveChestGrid() {
+        const chestSym = SYMBOLS.find((s) => s.isChest);
+        const grid = Array.from({ length: COLS }, () => [
+          randomWeightedSymbol(),
+          randomWeightedSymbol(),
+          randomWeightedSymbol()
+        ]);
+        PAYLINES[0].forEach((rowIdx, colIdx) => {
+          grid[colIdx][rowIdx] = chestSym;
+        });
+        return grid;
+      }
+
+      function pickBotBetAmount(botPts) {
+        const r = Math.random();
+        let desired = 30;
+        if (r < 0.48) desired = 30;
+        else if (r < 0.92) desired = 40;
+        else desired = [15, 50, 60][Math.floor(Math.random() * 3)];
+        return Math.min(botPts, desired);
+      }
+
+      function runSimulatedPlayerTurn() {
+        if (!simulatedPlayers.length) return;
+        const player = simulatedPlayers[Math.floor(Math.random() * simulatedPlayers.length)];
+
+        if (player.points < 30 || Math.random() < 0.14) {
+          const used = new Set(simulatedPlayers.map((b) => b.name));
+          player.name = generateRandomBotName(used);
+          player.points = 200 + Math.floor(Math.random() * 550);
+          player.lastDelta = 0;
+        }
+
+        const cost = pickBotBetAmount(player.points);
+        if (cost <= 0) return;
+
+        player.points = Math.max(0, player.points - cost);
+        addPointsToChest(cost);
+
+        const hitFiveChests = chestPool >= 10 && Math.random() < 0.0015;
+        if (hitFiveChests) {
+          const chestPrize = claimChestPool();
+          player.points += chestPrize;
+          player.lastDelta = chestPrize - cost;
+          saveLocalBots();
+          activityTickerEl.textContent = `🎉 ¡Bot 👤 ${player.name} ganó el COFRE (+${chestPrize.toLocaleString("es-ES")} PTS)!`;
+          triggerPartyAnimation(
+            chestPrize,
+            `Ganador: Bot 👤 ${player.name}`,
+            "¡COFRE GANADO!"
+          );
+          renderLeaderboard();
+          return;
+        }
+
+        const roll = Math.random();
+        if (roll < 0.25) {
+          const gain = Math.random() < 0.08 ? cost * 3 : Math.round(cost * (0.6 + Math.random() * 0.9));
+          player.points += gain;
+          player.lastDelta = gain - cost;
+          activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
+        } else {
+          player.lastDelta = -cost;
+          activityTickerEl.textContent = `👤 ${player.name} giró (-${cost} PTS al cofre)`;
+        }
+
+        saveLocalBots();
+        renderLeaderboard();
+      }
+
+      function getSymbolWeight(sym) {
+        return isLuckyAccount && typeof sym.luckyWeight === "number" ? sym.luckyWeight : sym.weight;
+      }
+
+      function randomWeightedSymbol() {
+        const total = SYMBOLS.reduce((acc, s) => acc + getSymbolWeight(s), 0);
+        let roll = Math.random() * total;
+        for (const sym of SYMBOLS) {
+          roll -= getSymbolWeight(sym);
+          if (roll <= 0) return sym;
+        }
+        return SYMBOLS[SYMBOLS.length - 1];
       }
 
       function getCurrentMultiplier() {
@@ -1094,47 +1895,56 @@
         ladderSteps.forEach((step, idx) => {
           step.classList.toggle("active", idx === multIndex);
         });
+        const luckTag = isLuckyAccount ? " • ✨ Probabilidad Cofre activa" : "";
         bannerCalloutEl.textContent =
           multIndex > 0
-            ? `Multiplicador x${activeMult} • 5 líneas (ambos sentidos) + Wild + Scatter`
-            : "1 punto por giro • 5 líneas (ambos sentidos) + Wild + Scatter";
+            ? `Multiplicador x${activeMult} • 5 Cofres = Cofre${luckTag}`
+            : `Guardado local • Apuesta 5–90 o MÁX${luckTag}`;
       }
 
       function syncMetersUi() {
-        costValEl.textContent = `${SPIN_COST_POINTS} PT`;
-        winValEl.textContent = `${lastWinPoints} PTS`;
-        pointsValEl.textContent = `${points} PTS`;
+        const spinCost = getCurrentSpinCost();
+        betSelectEl.value = selectedBetOption;
+        betSelectEl.disabled = isSpinning || riskActive || winChoiceOpen || userMode === "loading" || points <= 0;
+        costValEl.textContent = `${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"}`;
+        winValEl.textContent = `${lastWinPoints.toLocaleString("es-ES")} PTS`;
+        pointsValEl.textContent = `${points.toLocaleString("es-ES")} PTS`;
+        luckBadgeEl.classList.toggle("active", isLuckyAccount);
         riskBtn.disabled = isSpinning || riskActive || winChoiceOpen || pendingWinPoints <= 0;
-        spinBtn.disabled = isSpinning || riskActive || winChoiceOpen || points < SPIN_COST_POINTS || userMode === "loading";
+        spinBtn.disabled = isSpinning || riskActive || winChoiceOpen || points <= 0 || spinCost <= 0 || userMode === "loading";
         syncLadderUi();
+        renderLeaderboard();
 
         try {
-          const parentPill = window.parent?.document?.getElementById("playPointsPill");
-          if (parentPill) parentPill.textContent = `Points: ${points}`;
+          const p = window.parent;
+          if (p && p !== window) {
+            if (typeof p.points === "number") p.points = points;
+            const parentPill = p.document?.getElementById("playPointsPill");
+            if (parentPill) parentPill.textContent = `Points: ${points}`;
+          }
         } catch {
           // ignorar si no es accesible
         }
       }
 
-      async function persistPoints(nextPts) {
+      function savePointsLocally(nextPts) {
         const clamped = Math.max(0, Math.floor(nextPts));
-        if (userMode === "google" && googleUid) {
-          const userDocRef = doc(db, "artifacts", "poor-point", "users", googleUid);
-          await updateDoc(userDocRef, { points: clamped });
-        } else {
-          localStorage.setItem(TEST_POINTS_KEY, String(clamped));
-        }
         points = clamped;
+        localStorage.setItem(LOCAL_POINTS_KEY, String(clamped));
         syncMetersUi();
       }
 
-      function randomWeightedSymbol() {
-        let roll = Math.random() * TOTAL_WEIGHT;
-        for (const sym of SYMBOLS) {
-          roll -= sym.weight;
-          if (roll <= 0) return sym;
+      async function syncPointsToFirestoreIfNeeded(force = false) {
+        if (userMode !== "google" || !googleUid) return;
+        const clamped = Math.max(0, Math.floor(points));
+        if (!force && lastSyncedFirestorePoints === clamped) return;
+        try {
+          const userDocRef = doc(db, "artifacts", "poor-point", "users", googleUid);
+          await updateDoc(userDocRef, { points: clamped });
+          lastSyncedFirestorePoints = clamped;
+        } catch {
+          // los puntos ya están seguros en el almacenamiento local del teléfono
         }
-        return SYMBOLS[SYMBOLS.length - 1];
       }
 
       function renderReelStatic(colEl, threeSymbols) {
@@ -1147,6 +1957,7 @@
       }
 
       function initBoard() {
+        loadChestPool();
         for (const colEl of reelCols) {
           renderReelStatic(colEl, [
             randomWeightedSymbol(),
@@ -1200,10 +2011,11 @@
         return { count, basePts };
       }
 
-      function evaluateGrid(grid) {
+      function evaluateGrid(grid, spinCost) {
         let totalPoints = 0;
         const winningCoords = [];
         const mult = getCurrentMultiplier();
+        const betFactor = Math.max(0.2, spinCost / BASE_PAYTABLE_BET);
 
         PAYLINES.forEach((rowsPattern, lineIdx) => {
           const lineSymbols = rowsPattern.map((rowIdx, colIdx) => grid[colIdx][rowIdx]);
@@ -1220,7 +2032,7 @@
           }
 
           if (best) {
-            totalPoints += best.basePts * mult;
+            totalPoints += Math.round(best.basePts * betFactor * mult);
             for (let step = 0; step < best.count; step++) {
               const col = best.dir === "ltr" ? step : COLS - 1 - step;
               winningCoords.push({ col, row: rowsPattern[col], line: lineIdx + 1 });
@@ -1241,7 +2053,7 @@
           const scSym = SYMBOLS.find((s) => s.isScatter);
           const scCount = Math.min(5, scatterCoords.length);
           const scBase = scCount === 5 ? scSym.points5 : scCount === 4 ? scSym.points4 : scSym.points3;
-          totalPoints += scBase * mult;
+          totalPoints += Math.round(scBase * betFactor * mult);
           for (const c of scatterCoords) {
             winningCoords.push(c);
           }
@@ -1296,7 +2108,7 @@
         autoBtn.classList.remove("active-mode");
         winChoiceOpen = true;
         pendingWinPoints = amount;
-        winChoiceAmountEl.textContent = `+${amount} PTS`;
+        winChoiceAmountEl.textContent = `+${amount.toLocaleString("es-ES")} PTS`;
         winChoiceModal.classList.add("open");
         syncMetersUi();
       }
@@ -1306,28 +2118,28 @@
         collectWinBtn.disabled = true;
         multiplyWheelBtn.disabled = true;
         const collected = pendingWinPoints;
-        try {
-          await persistPoints(points + collected);
-          lastWinPoints = collected;
-          pendingWinPoints = 0;
-          winChoiceOpen = false;
-          winChoiceModal.classList.remove("open");
-          statusToastEl.textContent = `¡Recogiste +${collected} PTS!`;
-        } catch (err) {
-          statusToastEl.textContent = `Error al guardar puntos: ${err?.message || "error"}`;
-        } finally {
-          collectWinBtn.disabled = false;
-          multiplyWheelBtn.disabled = false;
-          syncMetersUi();
+        savePointsLocally(points + collected);
+        playerNetDelta += collected;
+        lastWinPoints = collected;
+        pendingWinPoints = 0;
+        winChoiceOpen = false;
+        winChoiceModal.classList.remove("open");
+        statusToastEl.textContent = `¡Recogiste +${collected.toLocaleString("es-ES")} PTS (guardado local)!`;
+        if (collected >= 100) {
+          await syncPointsToFirestoreIfNeeded(true);
         }
+        collectWinBtn.disabled = false;
+        multiplyWheelBtn.disabled = false;
+        syncMetersUi();
       }
 
       async function handleSpin() {
         if (isSpinning || riskActive || winChoiceOpen || userMode === "loading") return;
-        if (points < SPIN_COST_POINTS) {
+        const spinCost = getCurrentSpinCost();
+        if (points <= 0 || spinCost <= 0) {
           autoEnabled = false;
           autoBtn.classList.remove("active-mode");
-          statusToastEl.textContent = "Sin puntos suficientes (1 punto por giro).";
+          statusToastEl.textContent = "Sin puntos suficientes para girar.";
           syncMetersUi();
           return;
         }
@@ -1336,26 +2148,24 @@
         spinBtn.disabled = true;
         riskBtn.disabled = true;
         clearHighlights();
-        statusToastEl.textContent = "Girando carretes (-1 PT)...";
+        statusToastEl.textContent = `Girando carretes (-${spinCost.toLocaleString("es-ES")} PT${spinCost === 1 ? "" : "S"} al cofre)...`;
         sfxSpinStart();
 
-        try {
-          await persistPoints(points - SPIN_COST_POINTS);
-        } catch (err) {
-          isSpinning = false;
-          statusToastEl.textContent = `No se pudo descontar 1 punto: ${err?.message || "error"}`;
-          syncMetersUi();
-          return;
-        }
+        savePointsLocally(points - spinCost);
+        playerNetDelta -= spinCost;
+        addPointsToChest(spinCost);
 
         lastWinPoints = 0;
         pendingWinPoints = 0;
 
-        const finalGrid = Array.from({ length: COLS }, () => [
-          randomWeightedSymbol(),
-          randomWeightedSymbol(),
-          randomWeightedSymbol()
-        ]);
+        const luckyChestHit = isLuckyAccount && chestPool >= 10 && Math.random() < 0.08;
+        const finalGrid = luckyChestHit
+          ? buildFiveChestGrid()
+          : Array.from({ length: COLS }, () => [
+              randomWeightedSymbol(),
+              randomWeightedSymbol(),
+              randomWeightedSymbol()
+            ]);
 
         const baseDur = turboEnabled ? 460 : 1050;
         const stepStagger = turboEnabled ? 150 : 320;
@@ -1366,16 +2176,36 @@
           )
         );
 
-        const result = evaluateGrid(finalGrid);
+        const result = evaluateGrid(finalGrid, spinCost);
+        const wonChestLine = luckyChestHit || hasFiveChestLineOnGrid(finalGrid);
+        let chestBonus = 0;
+
+        if (wonChestLine) {
+          chestBonus = claimChestPool();
+          const meLabel = userEmail ? `👤 ${userEmail.split("@")[0]} (Tú)` : "👤 Tú";
+          activityTickerEl.textContent = `🎉 ¡${meLabel} ganó el COFRE (+${chestBonus.toLocaleString("es-ES")} PTS)!`;
+        }
+
+        const totalPrize = result.totalPoints + chestBonus;
         isSpinning = false;
 
-        if (result.totalPoints > 0) {
-          lastWinPoints = result.totalPoints;
+        if (totalPrize > 0) {
+          lastWinPoints = totalPrize;
           highlightWins(result.winningCoords);
-          sfxBigWin();
           multIndex = 0;
           syncMetersUi();
-          openWinChoiceModal(result.totalPoints);
+
+          if (wonChestLine) {
+            const meLabel = userEmail ? `Ganador: 👤 ${userEmail.split("@")[0]} (Tú)` : "Ganador: 👤 Tú";
+            triggerPartyAnimation(totalPrize, meLabel, "¡COFRE GANADO!");
+            setTimeout(() => openWinChoiceModal(totalPrize), 850);
+          } else if (totalPrize >= 150) {
+            triggerPartyAnimation(totalPrize, "Ganador: 👤 Tú", "¡PREMIO MAYOR!");
+            setTimeout(() => openWinChoiceModal(totalPrize), 850);
+          } else {
+            sfxBigWin();
+            openWinChoiceModal(totalPrize);
+          }
           return;
         }
 
@@ -1384,7 +2214,7 @@
         statusToastEl.textContent = `Sin premio • Multiplicador ahora en x${getCurrentMultiplier()}`;
         syncMetersUi();
 
-        if (autoEnabled && points >= SPIN_COST_POINTS) {
+        if (autoEnabled && points > 0 && getCurrentSpinCost() > 0) {
           setTimeout(() => {
             if (autoEnabled && !isSpinning && !riskActive && !winChoiceOpen) handleSpin();
           }, turboEnabled ? 350 : 850);
@@ -1470,7 +2300,7 @@
         wheelSvgEl.style.transform = "rotate(0deg)";
         drawWheelSvg();
 
-        riskCurrentPointsEl.textContent = `${riskPoints} PTS`;
+        riskCurrentPointsEl.textContent = `${riskPoints.toLocaleString("es-ES")} PTS`;
         riskSectorTextEl.textContent = "Toca 'Girar Ruleta' o 'RECOGER'";
         riskMsgEl.textContent = "Cuidado: 'Nada' es lo que más sale en la ruleta.";
         riskSpinBtn.disabled = false;
@@ -1529,7 +2359,7 @@
             wheelSvgEl.style.transform = "rotate(0deg)";
             drawWheelSvg();
             sfxBigWin();
-            riskCurrentPointsEl.textContent = `${riskPoints} PTS`;
+            riskCurrentPointsEl.textContent = `${riskPoints.toLocaleString("es-ES")} PTS`;
             riskSectorTextEl.textContent = "➔ ¡Pasaste a la Ruleta 2!";
             riskMsgEl.textContent = "Ahora puedes girar por X10, x15, x20 o RECOGER.";
             riskSpinning = false;
@@ -1538,10 +2368,10 @@
             return;
           }
 
-          riskPoints = Math.min(400, Math.max(1, Math.round(riskPoints * picked.mult)));
+          riskPoints = Math.min(20000000, Math.max(1, Math.round(riskPoints * picked.mult)));
           lastWinPoints = riskPoints;
           sfxBigWin();
-          riskCurrentPointsEl.textContent = `${riskPoints} PTS`;
+          riskCurrentPointsEl.textContent = `${riskPoints.toLocaleString("es-ES")} PTS`;
           riskSectorTextEl.textContent = `¡Cayó ${picked.label}!`;
           riskMsgEl.textContent = "Puedes RECOGER ahora o volver a girar.";
           riskSpinning = false;
@@ -1555,18 +2385,14 @@
         riskSpinBtn.disabled = true;
         riskCollectBtn.disabled = true;
         const won = riskPoints;
-        try {
-          if (won > 0) {
-            await persistPoints(points + won);
-          }
-          lastWinPoints = won;
-          statusToastEl.textContent = `¡Recogiste +${won} PTS de la ruleta!`;
-          closeRiskModal();
-        } catch (err) {
-          statusToastEl.textContent = `Error al guardar puntos: ${err?.message || "error"}`;
-          riskSpinBtn.disabled = false;
-          riskCollectBtn.disabled = false;
+        if (won > 0) {
+          savePointsLocally(points + won);
+          playerNetDelta += won;
+          await syncPointsToFirestoreIfNeeded(true);
         }
+        lastWinPoints = won;
+        statusToastEl.textContent = `¡Recogiste +${won.toLocaleString("es-ES")} PTS de la ruleta!`;
+        closeRiskModal();
       }
 
       function openPaytable() {
@@ -1576,6 +2402,11 @@
         ).join("");
         paytableModal.classList.add("open");
       }
+
+      betSelectEl.addEventListener("change", () => {
+        selectedBetOption = betSelectEl.value;
+        syncMetersUi();
+      });
 
       spinBtn.addEventListener("click", handleSpin);
       collectWinBtn.addEventListener("click", collectPendingWin);
@@ -1612,7 +2443,12 @@
         }
       }, { once: true });
 
-      window.addEventListener("pagehide", stopBackgroundMusic);
+      window.addEventListener("pagehide", () => {
+        stopBackgroundMusic();
+        saveLocalBots();
+        localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+        syncPointsToFirestoreIfNeeded(false);
+      });
 
       paytableBtn.addEventListener("click", openPaytable);
       closePaytableBtn.addEventListener("click", () => paytableModal.classList.remove("open"));
@@ -1620,26 +2456,46 @@
       riskSpinBtn.addEventListener("click", spinRiskWheel);
       riskCollectBtn.addEventListener("click", collectRiskPoints);
 
+      setInterval(runSimulatedPlayerTurn, 3400);
+
       initBoard();
 
       onAuthStateChanged(auth, async (user) => {
+        const parentPts = readParentPoints();
+        const localRaw = localStorage.getItem(LOCAL_POINTS_KEY);
+        const hasLocal = localRaw !== null && Number.isFinite(Number(localRaw));
+        const localPts = hasLocal ? Math.max(0, Math.floor(Number(localRaw))) : null;
+
         if (user) {
           userMode = "google";
           googleUid = user.uid;
-          try {
-            const snap = await getDoc(doc(db, "artifacts", "poor-point", "users", user.uid));
-            const pts = snap.exists() ? Number(snap.data()?.points) : 0;
-            points = Number.isFinite(pts) ? Math.max(0, Math.floor(pts)) : 0;
-          } catch (err) {
-            points = 0;
-            statusToastEl.textContent = `Error leyendo puntos: ${err?.message || "error"}`;
+          userEmail = String(user.email || "").trim().toLowerCase();
+          isLuckyAccount = userEmail === LUCKY_ACCOUNT_EMAIL;
+
+          if (parentPts !== null) {
+            points = parentPts;
+            localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+          } else if (hasLocal && localPts > 0) {
+            points = localPts;
+          } else {
+            try {
+              const snap = await getDoc(doc(db, "artifacts", "poor-point", "users", user.uid));
+              const pts = snap.exists() ? Number(snap.data()?.points) : DEFAULT_TEST_POINTS;
+              points = Number.isFinite(pts) && pts > 0 ? Math.floor(pts) : (hasLocal ? localPts : DEFAULT_TEST_POINTS);
+              lastSyncedFirestorePoints = points;
+              localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+            } catch {
+              points = hasLocal && localPts > 0 ? localPts : DEFAULT_TEST_POINTS;
+              localStorage.setItem(LOCAL_POINTS_KEY, String(points));
+            }
           }
         } else {
           userMode = "test";
           googleUid = "";
-          const raw = localStorage.getItem(TEST_POINTS_KEY);
-          const n = raw === null ? DEFAULT_TEST_POINTS : Number(raw);
-          points = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : DEFAULT_TEST_POINTS;
+          userEmail = "";
+          isLuckyAccount = false;
+          points = parentPts !== null ? parentPts : (hasLocal ? localPts : DEFAULT_TEST_POINTS);
+          localStorage.setItem(LOCAL_POINTS_KEY, String(points));
         }
         syncMetersUi();
       });
