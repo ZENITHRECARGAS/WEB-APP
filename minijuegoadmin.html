@@ -259,6 +259,10 @@
         <span class="stat-val" id="adminChestPool">0 PTS</span>
       </div>
       <div class="stat-box">
+        <span class="stat-label">DAÑO ACTUAL DE BOMBA</span>
+        <span class="stat-val" id="adminBombPenaltyVal">-10 PTS</span>
+      </div>
+      <div class="stat-box">
         <span class="stat-label">SUERTE SORTEADA ACTUAL</span>
         <span class="stat-val" id="adminDrawnMult">x1</span>
       </div>
@@ -331,13 +335,14 @@
         </div>
 
         <div class="event-box">
-          <div class="event-box-title">💣 Danger (Puntos que quita bomba: 5 al ∞)</div>
-          <div class="event-box-desc">Indica cuántos puntos quita cada bomba (mínimo 5 hasta infinito) y la duración en segundos.</div>
+          <div class="event-box-title">💣 Danger (Bomba Configurable: 5 a ∞)</div>
+          <div class="event-box-desc">Elige cuántos puntos quita cada bomba (mínimo 5 hasta infinito) y cuántos segundos dura.</div>
           <div class="row-controls">
-            <input type="number" id="dangerPenaltyInput" min="5" step="1" placeholder="Quita (5 al ∞)" value="10" />
-            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segundos" value="60" />
+            <input type="number" id="bombPenaltyInput" min="5" step="1" placeholder="Puntos bomba (5 a ∞)" value="10" />
+            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segundos" value="60" style="max-width:110px;" />
           </div>
           <div class="row-controls">
+            <button type="button" class="btn-green" id="saveBombPenaltyBtn">Guardar Daño 💣</button>
             <button type="button" class="btn-gold" id="activateDangerEventBtn">Activar 💣</button>
             <button type="button" class="btn-red" id="stopDangerEventBtn">Apagar</button>
           </div>
@@ -356,10 +361,11 @@
     </section>
 
     <section class="panel-section">
-      <h2>2. Administrar Saldo del Cofre en Línea</h2>
+      <h2>2. Administrar y Quitar Puntos del Cofre en Línea</h2>
       <div class="row-controls">
-        <input type="number" id="chestAmountInput" min="0" max="1000000" placeholder="Ej. 5000" />
+        <input type="number" id="chestAmountInput" min="0" placeholder="Ej. 5000 o puntos a quitar" />
         <button type="button" class="btn-green" id="setChestBtn">Guardar Saldo Cofre</button>
+        <button type="button" class="btn-red" id="subtractChestBtn">➖ Quitar Puntos</button>
         <button type="button" class="btn-gold" id="addChest100Btn">+1.000 PTS al Cofre</button>
         <button type="button" class="btn-red" id="resetChest5Btn">Reiniciar Cofre a 5 PTS</button>
       </div>
@@ -377,7 +383,7 @@
       <h2>4. Lanzar Celebración y Regalo (+50 PTS a Todos)</h2>
       <div class="row-controls">
         <input type="text" id="winnerNameInput" placeholder="Nombre ganador (ej. Andy)" value="Andy" />
-        <input type="number" id="giftAmountInput" min="1" max="1000000" placeholder="Premio cofre" value="500" />
+        <input type="number" id="giftAmountInput" min="1" placeholder="Premio cofre" value="500" />
         <button type="button" class="btn-gold" id="triggerPartyBtn">🎉 Disparar Anuncio +50 PTS</button>
       </div>
     </section>
@@ -412,18 +418,13 @@
     const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
     const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
     const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
-    const MAX_CHEST_POOL = 1000000;
+    const BOMB_PENALTY_STORAGE_KEY = "hub_minijuegos_bomb_penalty_v1";
     const MIN_BOMB_PENALTY = 5;
-
-    function normalizeBombPenalty(val) {
-      const num = Number(val);
-      if (!Number.isFinite(num) || num < MIN_BOMB_PENALTY) {
-        return MIN_BOMB_PENALTY;
-      }
-      return Math.floor(num);
-    }
+    const DEFAULT_BOMB_PENALTY = 10;
+    const MAX_CHEST_POOL = 1000000;
 
     const adminChestPoolEl = document.getElementById("adminChestPool");
+    const adminBombPenaltyValEl = document.getElementById("adminBombPenaltyVal");
     const adminDrawnMultEl = document.getElementById("adminDrawnMult");
     const adminCycleTimerEl = document.getElementById("adminCycleTimer");
     const adminLogEl = document.getElementById("adminLog");
@@ -455,7 +456,8 @@
     const activateCrazyEventBtn = document.getElementById("activateCrazyEventBtn");
     const stopCrazyEventBtn = document.getElementById("stopCrazyEventBtn");
 
-    const dangerPenaltyInput = document.getElementById("dangerPenaltyInput");
+    const bombPenaltyInput = document.getElementById("bombPenaltyInput");
+    const saveBombPenaltyBtn = document.getElementById("saveBombPenaltyBtn");
     const dangerSecInput = document.getElementById("dangerSecInput");
     const activateDangerEventBtn = document.getElementById("activateDangerEventBtn");
     const stopDangerEventBtn = document.getElementById("stopDangerEventBtn");
@@ -466,6 +468,7 @@
 
     const chestAmountInput = document.getElementById("chestAmountInput");
     const setChestBtn = document.getElementById("setChestBtn");
+    const subtractChestBtn = document.getElementById("subtractChestBtn");
     const addChest100Btn = document.getElementById("addChest100Btn");
     const resetChest5Btn = document.getElementById("resetChest5Btn");
 
@@ -476,6 +479,24 @@
     const giftAmountInput = document.getElementById("giftAmountInput");
     const triggerPartyBtn = document.getElementById("triggerPartyBtn");
 
+    function normalizeBombPenalty(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < MIN_BOMB_PENALTY) return DEFAULT_BOMB_PENALTY;
+      return Math.floor(n);
+    }
+
+    function readBombPenaltyFromInputOrSaved() {
+      const rawInput = Number(bombPenaltyInput.value);
+      if (Number.isFinite(rawInput) && rawInput >= MIN_BOMB_PENALTY) {
+        return Math.floor(rawInput);
+      }
+      const saved = Number(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY));
+      if (Number.isFinite(saved) && saved >= MIN_BOMB_PENALTY) {
+        return Math.floor(saved);
+      }
+      return DEFAULT_BOMB_PENALTY;
+    }
+
     let currentPool = 35;
     let cycleStart = Number(localStorage.getItem(CYCLE_RESET_KEY)) || Date.now();
     let currentDrawn = Number(localStorage.getItem(CYCLE_MULT_KEY)) || 1;
@@ -485,9 +506,12 @@
       luckMult: 1,
       crazyUntil: 0,
       dangerUntil: 0,
-      dangerPenalty: 10,
-      christmasUntil: 0
+      christmasUntil: 0,
+      bombPenalty: normalizeBombPenalty(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY))
     };
+
+    bombPenaltyInput.value = String(currentEvents.bombPenalty);
+    adminBombPenaltyValEl.textContent = `-${currentEvents.bombPenalty.toLocaleString("es-ES")} PTS`;
 
     function formatPts(n) {
       return `${Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("es-ES")} PTS`;
@@ -498,8 +522,16 @@
       return Number.isFinite(n) && n >= 5 ? Math.min(3600, Math.floor(n)) : fallback;
     }
 
+    function updateBombPenaltyDisplay(val) {
+      const clean = normalizeBombPenalty(val);
+      currentEvents.bombPenalty = clean;
+      localStorage.setItem(BOMB_PENALTY_STORAGE_KEY, String(clean));
+      adminBombPenaltyValEl.textContent = `-${clean.toLocaleString("es-ES")} PTS`;
+    }
+
     async function pushEventsToCloud(nextEvents, logText) {
       currentEvents = { ...currentEvents, ...nextEvents };
+      updateBombPenaltyDisplay(currentEvents.bombPenalty);
       await setDoc(
         liveChestDocRef,
         {
@@ -607,8 +639,11 @@
       }
       if (d.events && typeof d.events === "object") {
         currentEvents = { ...currentEvents, ...d.events };
-        if (typeof currentEvents.dangerPenalty === "number") {
-          dangerPenaltyInput.value = String(normalizeBombPenalty(currentEvents.dangerPenalty));
+        if (typeof d.events.bombPenalty === "number" && Number.isFinite(d.events.bombPenalty) && d.events.bombPenalty >= MIN_BOMB_PENALTY) {
+          updateBombPenaltyDisplay(d.events.bombPenalty);
+          if (document.activeElement !== bombPenaltyInput) {
+            bombPenaltyInput.value = String(currentEvents.bombPenalty);
+          }
         }
       }
       if (typeof d.adminCycleResetAt === "number" && d.adminCycleResetAt > cycleStart) {
@@ -744,10 +779,9 @@
           `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Crazy Hour activado por ${secs}s.`
         );
       } else if (normalized.includes("danger")) {
-        const pen = normalizeBombPenalty(dangerPenaltyInput?.value);
         await pushEventsToCloud(
-          { dangerUntil: Date.now() + secs * 1000, dangerPenalty: pen },
-          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger (-${pen.toLocaleString("es-ES")}) activado por ${secs}s.`
+          { dangerUntil: Date.now() + secs * 1000, bombPenalty: readBombPenaltyFromInputOrSaved() },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger activado por ${secs}s.`
         );
       } else if (normalized.includes("christmas") || normalized.includes("navidad")) {
         await pushEventsToCloud(
@@ -804,12 +838,34 @@
       await pushEventsToCloud({ crazyUntil: 0 }, "🤪 Crazy Hour detenido.");
     });
 
+    saveBombPenaltyBtn.addEventListener("click", async () => {
+      const raw = Number(bombPenaltyInput.value);
+      if (!Number.isFinite(raw) || raw < MIN_BOMB_PENALTY) {
+        bombPenaltyInput.value = String(MIN_BOMB_PENALTY);
+        updateBombPenaltyDisplay(MIN_BOMB_PENALTY);
+        adminLogEl.textContent = `⚠️ El daño mínimo de bomba es ${MIN_BOMB_PENALTY} PTS. Se guardó -${MIN_BOMB_PENALTY} PTS.`;
+      } else {
+        const clean = Math.floor(raw);
+        bombPenaltyInput.value = String(clean);
+        updateBombPenaltyDisplay(clean);
+        adminLogEl.textContent = `💣 Daño de bomba guardado en -${clean.toLocaleString("es-ES")} PTS.`;
+      }
+      await pushEventsToCloud(
+        { bombPenalty: currentEvents.bombPenalty },
+        adminLogEl.textContent
+      );
+    });
+
     activateDangerEventBtn.addEventListener("click", async () => {
       const secs = parseSeconds(dangerSecInput, 60);
-      const penalty = normalizeBombPenalty(dangerPenaltyInput?.value);
-      dangerPenaltyInput.value = String(penalty);
+      const rawPenalty = Number(bombPenaltyInput.value);
+      const penalty =
+        Number.isFinite(rawPenalty) && rawPenalty >= MIN_BOMB_PENALTY
+          ? Math.floor(rawPenalty)
+          : readBombPenaltyFromInputOrSaved();
+      bombPenaltyInput.value = String(penalty);
       await pushEventsToCloud(
-        { dangerUntil: Date.now() + secs * 1000, dangerPenalty: penalty },
+        { dangerUntil: Date.now() + secs * 1000, bombPenalty: penalty },
         `💣 Danger activado por ${secs}s (cada bomba quita -${penalty.toLocaleString("es-ES")} PTS).`
       );
     });
@@ -834,6 +890,16 @@
       const val = Math.min(MAX_CHEST_POOL, Math.max(0, Math.floor(Number(chestAmountInput.value) || 0)));
       await setDoc(liveChestDocRef, { pool: val, updatedAt: Date.now() }, { merge: true });
       adminLogEl.textContent = `Cofre actualizado en línea a ${formatPts(val)}.`;
+    });
+
+    subtractChestBtn.addEventListener("click", async () => {
+      const rawSub = Number(chestAmountInput.value);
+      const subAmount = Number.isFinite(rawSub) && rawSub > 0 ? Math.floor(rawSub) : 100;
+      const nextVal = Math.max(0, currentPool - subAmount);
+      currentPool = nextVal;
+      adminChestPoolEl.textContent = formatPts(nextVal);
+      await setDoc(liveChestDocRef, { pool: nextVal, updatedAt: Date.now() }, { merge: true });
+      adminLogEl.textContent = `➖ Se quitaron ${subAmount.toLocaleString("es-ES")} PTS del cofre (saldo actual: ${formatPts(nextVal)}).`;
     });
 
     addChest100Btn.addEventListener("click", async () => {
