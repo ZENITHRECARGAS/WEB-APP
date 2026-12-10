@@ -335,14 +335,15 @@
         </div>
 
         <div class="event-box">
-          <div class="event-box-title">💣 Danger (Bomba Configurable: 5 a ∞)</div>
-          <div class="event-box-desc">Elige cuántos puntos quita cada bomba (mínimo 5 hasta infinito) y cuántos segundos dura.</div>
+          <div class="event-box-title">💣 Danger (Bomba Fija o Aleatoria 5 a ∞)</div>
+          <div class="event-box-desc">Pon un número fijo o un rango aleatorio (ej. min 5 y máx 100 o más) para quitar puntos.</div>
           <div class="row-controls">
-            <input type="number" id="bombPenaltyInput" min="5" step="1" placeholder="Puntos bomba (5 a ∞)" value="10" />
-            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segundos" value="60" style="max-width:110px;" />
+            <input type="number" id="bombPenaltyInput" min="5" step="1" placeholder="Mín / Fijo (mín 5)" value="5" />
+            <input type="number" id="bombMaxInput" min="5" step="1" placeholder="Máx aleatorio (ej. 100)" value="100" />
+            <input type="number" id="dangerSecInput" min="5" max="3600" placeholder="Segs" value="60" style="max-width:86px;" />
           </div>
           <div class="row-controls">
-            <button type="button" class="btn-green" id="saveBombPenaltyBtn">Guardar Daño 💣</button>
+            <button type="button" class="btn-green" id="saveBombPenaltyBtn">🎲 Sortear / Guardar 💣</button>
             <button type="button" class="btn-gold" id="activateDangerEventBtn">Activar 💣</button>
             <button type="button" class="btn-red" id="stopDangerEventBtn">Apagar</button>
           </div>
@@ -419,6 +420,7 @@
     const CYCLE_MULT_KEY = "hub_minijuegos_x100_drawn_mult_v1";
     const LOCAL_POLL_KEY = "hub_minijuegos_live_poll_v1";
     const BOMB_PENALTY_STORAGE_KEY = "hub_minijuegos_bomb_penalty_v1";
+    const BOMB_MAX_STORAGE_KEY = "hub_minijuegos_bomb_max_v1";
     const MIN_BOMB_PENALTY = 5;
     const DEFAULT_BOMB_PENALTY = 10;
     const MAX_CHEST_POOL = 1000000;
@@ -457,6 +459,7 @@
     const stopCrazyEventBtn = document.getElementById("stopCrazyEventBtn");
 
     const bombPenaltyInput = document.getElementById("bombPenaltyInput");
+    const bombMaxInput = document.getElementById("bombMaxInput");
     const saveBombPenaltyBtn = document.getElementById("saveBombPenaltyBtn");
     const dangerSecInput = document.getElementById("dangerSecInput");
     const activateDangerEventBtn = document.getElementById("activateDangerEventBtn");
@@ -479,39 +482,59 @@
     const giftAmountInput = document.getElementById("giftAmountInput");
     const triggerPartyBtn = document.getElementById("triggerPartyBtn");
 
-    function normalizeBombPenalty(val) {
+    function normalizeBombMin(val) {
       const n = Number(val);
-      if (!Number.isFinite(n) || n < MIN_BOMB_PENALTY) return DEFAULT_BOMB_PENALTY;
+      if (!Number.isFinite(n) || n < MIN_BOMB_PENALTY) return MIN_BOMB_PENALTY;
       return Math.floor(n);
     }
 
-    function readBombPenaltyFromInputOrSaved() {
-      const rawInput = Number(bombPenaltyInput.value);
-      if (Number.isFinite(rawInput) && rawInput >= MIN_BOMB_PENALTY) {
-        return Math.floor(rawInput);
-      }
-      const saved = Number(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY));
-      if (Number.isFinite(saved) && saved >= MIN_BOMB_PENALTY) {
-        return Math.floor(saved);
-      }
-      return DEFAULT_BOMB_PENALTY;
+    function normalizeBombMax(val, minVal) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n < minVal) return minVal;
+      return Math.floor(n);
+    }
+
+    function rollRandomBombDamage(minVal, maxVal) {
+      const minClean = normalizeBombMin(minVal);
+      const maxClean = normalizeBombMax(maxVal, minClean);
+      if (maxClean <= minClean) return minClean;
+      return minClean + Math.floor(Math.random() * (maxClean - minClean + 1));
+    }
+
+    function readBombRangeFromInputs() {
+      const rawMin = Number(bombPenaltyInput.value);
+      const rawMax = Number(bombMaxInput.value);
+      const minVal = Number.isFinite(rawMin) && rawMin >= MIN_BOMB_PENALTY ? Math.floor(rawMin) : MIN_BOMB_PENALTY;
+      const maxVal =
+        Number.isFinite(rawMax) && rawMax >= minVal
+          ? Math.floor(rawMax)
+          : Math.max(minVal, normalizeBombMax(localStorage.getItem(BOMB_MAX_STORAGE_KEY), minVal));
+      return { minVal, maxVal };
     }
 
     let currentPool = 35;
     let cycleStart = Number(localStorage.getItem(CYCLE_RESET_KEY)) || Date.now();
     let currentDrawn = Number(localStorage.getItem(CYCLE_MULT_KEY)) || 1;
     let latestPollData = null;
+
+    const savedMinInit = normalizeBombMin(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY));
+    const savedMaxInit = normalizeBombMax(localStorage.getItem(BOMB_MAX_STORAGE_KEY), 100);
+
     let currentEvents = {
       luckUntil: 0,
       luckMult: 1,
       crazyUntil: 0,
       dangerUntil: 0,
       christmasUntil: 0,
-      bombPenalty: normalizeBombPenalty(localStorage.getItem(BOMB_PENALTY_STORAGE_KEY))
+      bombPenalty: DEFAULT_BOMB_PENALTY,
+      bombMin: savedMinInit,
+      bombMax: savedMaxInit,
+      bombRandomRange: true
     };
 
-    bombPenaltyInput.value = String(currentEvents.bombPenalty);
-    adminBombPenaltyValEl.textContent = `-${currentEvents.bombPenalty.toLocaleString("es-ES")} PTS`;
+    bombPenaltyInput.value = String(savedMinInit);
+    bombMaxInput.value = String(savedMaxInit);
+    adminBombPenaltyValEl.textContent = `-${DEFAULT_BOMB_PENALTY.toLocaleString("es-ES")} PTS (${savedMinInit}–${savedMaxInit})`;
 
     function formatPts(n) {
       return `${Math.max(0, Math.floor(Number(n) || 0)).toLocaleString("es-ES")} PTS`;
@@ -522,16 +545,29 @@
       return Number.isFinite(n) && n >= 5 ? Math.min(3600, Math.floor(n)) : fallback;
     }
 
-    function updateBombPenaltyDisplay(val) {
-      const clean = normalizeBombPenalty(val);
-      currentEvents.bombPenalty = clean;
-      localStorage.setItem(BOMB_PENALTY_STORAGE_KEY, String(clean));
-      adminBombPenaltyValEl.textContent = `-${clean.toLocaleString("es-ES")} PTS`;
+    function updateBombDisplay(rolledPenalty, minVal, maxVal, isRandom) {
+      const cleanPenalty = normalizeBombMin(rolledPenalty);
+      const cleanMin = normalizeBombMin(minVal);
+      const cleanMax = normalizeBombMax(maxVal, cleanMin);
+      currentEvents.bombPenalty = cleanPenalty;
+      currentEvents.bombMin = cleanMin;
+      currentEvents.bombMax = cleanMax;
+      currentEvents.bombRandomRange = Boolean(isRandom);
+      localStorage.setItem(BOMB_PENALTY_STORAGE_KEY, String(cleanMin));
+      localStorage.setItem(BOMB_MAX_STORAGE_KEY, String(cleanMax));
+      adminBombPenaltyValEl.textContent = isRandom
+        ? `-${cleanPenalty.toLocaleString("es-ES")} PTS (${cleanMin}–${cleanMax})`
+        : `-${cleanPenalty.toLocaleString("es-ES")} PTS`;
     }
 
     async function pushEventsToCloud(nextEvents, logText) {
       currentEvents = { ...currentEvents, ...nextEvents };
-      updateBombPenaltyDisplay(currentEvents.bombPenalty);
+      updateBombDisplay(
+        currentEvents.bombPenalty,
+        currentEvents.bombMin,
+        currentEvents.bombMax,
+        currentEvents.bombRandomRange
+      );
       await setDoc(
         liveChestDocRef,
         {
@@ -639,11 +675,17 @@
       }
       if (d.events && typeof d.events === "object") {
         currentEvents = { ...currentEvents, ...d.events };
-        if (typeof d.events.bombPenalty === "number" && Number.isFinite(d.events.bombPenalty) && d.events.bombPenalty >= MIN_BOMB_PENALTY) {
-          updateBombPenaltyDisplay(d.events.bombPenalty);
-          if (document.activeElement !== bombPenaltyInput) {
-            bombPenaltyInput.value = String(currentEvents.bombPenalty);
-          }
+        updateBombDisplay(
+          currentEvents.bombPenalty,
+          currentEvents.bombMin,
+          currentEvents.bombMax,
+          currentEvents.bombRandomRange
+        );
+        if (document.activeElement !== bombPenaltyInput) {
+          bombPenaltyInput.value = String(currentEvents.bombMin);
+        }
+        if (document.activeElement !== bombMaxInput) {
+          bombMaxInput.value = String(currentEvents.bombMax);
         }
       }
       if (typeof d.adminCycleResetAt === "number" && d.adminCycleResetAt > cycleStart) {
@@ -779,9 +821,17 @@
           `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Crazy Hour activado por ${secs}s.`
         );
       } else if (normalized.includes("danger")) {
+        const { minVal, maxVal } = readBombRangeFromInputs();
+        const rolled = rollRandomBombDamage(minVal, maxVal);
         await pushEventsToCloud(
-          { dangerUntil: Date.now() + secs * 1000, bombPenalty: readBombPenaltyFromInputOrSaved() },
-          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Evento Danger activado por ${secs}s.`
+          {
+            dangerUntil: Date.now() + secs * 1000,
+            bombPenalty: rolled,
+            bombMin: minVal,
+            bombMax: maxVal,
+            bombRandomRange: true
+          },
+          `🏆 Ganó "${winner.label}" (${winner.votes} votos) → Danger activado por ${secs}s (bomba aleatoria ${minVal}–${maxVal}, actual -${rolled} PTS).`
         );
       } else if (normalized.includes("christmas") || normalized.includes("navidad")) {
         await pushEventsToCloud(
@@ -839,34 +889,36 @@
     });
 
     saveBombPenaltyBtn.addEventListener("click", async () => {
-      const raw = Number(bombPenaltyInput.value);
-      if (!Number.isFinite(raw) || raw < MIN_BOMB_PENALTY) {
-        bombPenaltyInput.value = String(MIN_BOMB_PENALTY);
-        updateBombPenaltyDisplay(MIN_BOMB_PENALTY);
-        adminLogEl.textContent = `⚠️ El daño mínimo de bomba es ${MIN_BOMB_PENALTY} PTS. Se guardó -${MIN_BOMB_PENALTY} PTS.`;
-      } else {
-        const clean = Math.floor(raw);
-        bombPenaltyInput.value = String(clean);
-        updateBombPenaltyDisplay(clean);
-        adminLogEl.textContent = `💣 Daño de bomba guardado en -${clean.toLocaleString("es-ES")} PTS.`;
-      }
+      const { minVal, maxVal } = readBombRangeFromInputs();
+      bombPenaltyInput.value = String(minVal);
+      bombMaxInput.value = String(maxVal);
+      const rolled = rollRandomBombDamage(minVal, maxVal);
       await pushEventsToCloud(
-        { bombPenalty: currentEvents.bombPenalty },
-        adminLogEl.textContent
+        {
+          bombPenalty: rolled,
+          bombMin: minVal,
+          bombMax: maxVal,
+          bombRandomRange: true
+        },
+        `💣 Rango de bomba guardado (${minVal.toLocaleString("es-ES")} a ${maxVal.toLocaleString("es-ES")}) • Daño sorteado actual: -${rolled.toLocaleString("es-ES")} PTS.`
       );
     });
 
     activateDangerEventBtn.addEventListener("click", async () => {
       const secs = parseSeconds(dangerSecInput, 60);
-      const rawPenalty = Number(bombPenaltyInput.value);
-      const penalty =
-        Number.isFinite(rawPenalty) && rawPenalty >= MIN_BOMB_PENALTY
-          ? Math.floor(rawPenalty)
-          : readBombPenaltyFromInputOrSaved();
-      bombPenaltyInput.value = String(penalty);
+      const { minVal, maxVal } = readBombRangeFromInputs();
+      bombPenaltyInput.value = String(minVal);
+      bombMaxInput.value = String(maxVal);
+      const rolled = rollRandomBombDamage(minVal, maxVal);
       await pushEventsToCloud(
-        { dangerUntil: Date.now() + secs * 1000, bombPenalty: penalty },
-        `💣 Danger activado por ${secs}s (cada bomba quita -${penalty.toLocaleString("es-ES")} PTS).`
+        {
+          dangerUntil: Date.now() + secs * 1000,
+          bombPenalty: rolled,
+          bombMin: minVal,
+          bombMax: maxVal,
+          bombRandomRange: true
+        },
+        `💣 Danger activado por ${secs}s (bomba aleatoria ${minVal.toLocaleString("es-ES")}–${maxVal.toLocaleString("es-ES")}, quita -${rolled.toLocaleString("es-ES")} PTS).`
       );
     });
 

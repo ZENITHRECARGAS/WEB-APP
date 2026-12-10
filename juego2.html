@@ -1576,7 +1576,7 @@
       const LUCKY_ACCOUNT_EMAIL = "delrosarioandy63@gmail.com";
       const LOCAL_POINTS_KEY = "hub_minijuegos_local_points_v2";
       const LOCAL_NET_DELTA_KEY = "hub_minijuegos_player_net_delta_v1";
-      const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v4";
+      const LOCAL_BOTS_KEY = "hub_minijuegos_local_bots_v3";
       const CHEST_STORAGE_KEY = "hub_minijuegos_chest_pool_v1";
       const LAST_CELEBRATION_KEY = "hub_minijuegos_last_chest_event_v1";
       const CYCLE_RESET_KEY = "hub_minijuegos_x100_cycle_start_v1";
@@ -1874,8 +1874,6 @@
         "EC", "YT", "LP", "HD", "04", "16", "23", "81"
       ];
 
-      const BOT_STYLES = ["balanced", "streak", "risky"];
-
       function generateRandomBotName(usedSet) {
         for (let attempt = 0; attempt < 40; attempt++) {
           const base = BOT_FIRST_NAMES[Math.floor(Math.random() * BOT_FIRST_NAMES.length)];
@@ -2050,13 +2048,12 @@
         return Array.from({ length: count }, (_, idx) => {
           const name = generateRandomBotName(used);
           const startPts = 180 + Math.floor(Math.random() * 620);
-          const delta = Math.floor(Math.random() * 60) - 25;
+          const delta = Math.floor(Math.random() * 40) - 20;
           return {
             id: `player_${idx}`,
             name,
-            points: Math.max(80, startPts + delta),
+            points: Math.max(60, startPts + delta),
             lastDelta: delta,
-            style: BOT_STYLES[idx % BOT_STYLES.length],
             streak: 0
           };
         });
@@ -2072,9 +2069,8 @@
           }
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map((b, i) => ({
+            return parsed.map((b) => ({
               ...b,
-              style: BOT_STYLES.includes(b.style) ? b.style : BOT_STYLES[i % BOT_STYLES.length],
               streak: Number.isFinite(Number(b.streak)) ? Number(b.streak) : 0
             }));
           }
@@ -2460,7 +2456,7 @@
         }
         if (isDangerEventActive(now)) {
           const rem = formatShortDuration(eventState.dangerUntil - now);
-          pills.push(`<span class="event-pill ev-danger">💣 Danger (-${bombDmg}) • ${rem}</span>`);
+          pills.push(`<span class="event-pill ev-danger">💣 Danger • ${rem}</span>`);
         }
         if (isChristmasEventActive(now)) {
           const rem = formatShortDuration(eventState.christmasUntil - now);
@@ -2468,7 +2464,7 @@
         }
 
         if (pills.length === 0) {
-          eventsBottomBarEl.innerHTML = `<span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger (-${bombDmg}) • 🎄❄️ Christmas (x5) — Actívalos en admin</span>`;
+          eventsBottomBarEl.innerHTML = `<span class="events-empty-note">Eventos: 🍀 Luck • 🤪 Crazy Hour • 💣 Danger • 🎄❄️ Christmas (x5) — Actívalos en admin</span>`;
         } else {
           eventsBottomBarEl.innerHTML = pills.join("");
         }
@@ -2739,6 +2735,7 @@
         const bombDmg = getBombPenalty();
         for (let c = 0; c < COLS; c++) {
           const colEl = reelCols[c];
+          if (colEl.classList.contains("spinning")) continue;
           const strip = colEl.querySelector(".reel-strip");
           strip.style.transition = "none";
           strip.style.transform = "translateY(0px)";
@@ -2973,7 +2970,7 @@
               <div class="leader-row ${item.isPlayer ? "is-player" : ""}">
                 <div class="leader-name-wrap">
                   <span class="leader-name">#${index + 1} 👤 ${item.name}</span>
-                  <span class="leader-tag">${item.isPlayer ? "Tú" : "Jugador"}</span>
+                  <span class="leader-tag">${item.isPlayer ? "Tú" : "Bot local"}</span>
                 </div>
                 <div class="leader-stats">
                   <div>${item.points.toLocaleString("es-ES")} PTS</div>
@@ -3008,15 +3005,12 @@
         return grid;
       }
 
-      function pickBotBetAmount(bot) {
-        const botPts = Math.max(5, Math.floor(Number(bot.points) || 0));
-        const choices =
-          bot.style === "risky"
-            ? [25, 40, 50, 75]
-            : bot.style === "streak"
-            ? [15, 25, 35, 50]
-            : [10, 15, 25, 30];
-        const desired = choices[Math.floor(Math.random() * choices.length)];
+      function pickBotBetAmount(botPts) {
+        const r = Math.random();
+        let desired = 30;
+        if (r < 0.48) desired = 30;
+        else if (r < 0.92) desired = 40;
+        else desired = [15, 50, 60][Math.floor(Math.random() * 3)];
         return Math.min(botPts, desired);
       }
 
@@ -3024,52 +3018,40 @@
         if (!simulatedPlayers.length) return;
         const player = simulatedPlayers[Math.floor(Math.random() * simulatedPlayers.length)];
 
-        if (player.points < 15 || Math.random() < 0.08) {
+        if (player.points < 30 || Math.random() < 0.1) {
           const used = new Set(simulatedPlayers.map((b) => b.name));
           player.name = generateRandomBotName(used);
-          player.points = 220 + Math.floor(Math.random() * 580);
+          player.points = 200 + Math.floor(Math.random() * 550);
           player.lastDelta = 0;
           player.streak = 0;
         }
 
-        const cost = pickBotBetAmount(player);
+        const cost = pickBotBetAmount(player.points);
         if (cost <= 0) return;
 
         player.points = Math.max(0, player.points - cost);
         await addPointsToChestOnline(cost, player.name);
 
-        // Probabilidad humana equilibrada (~46% a 54% de ganar según racha y estilo)
-        const streakBias = Math.max(-0.14, Math.min(0.14, -(Number(player.streak) || 0) * 0.05));
-        const styleBias = player.style === "streak" ? 0.05 : player.style === "risky" ? -0.02 : 0.02;
-        const winChance = Math.max(0.32, Math.min(0.66, 0.48 + streakBias + styleBias));
+        // Probabilidad humana equilibrada (~48% base, ajustada por racha para que ganen y pierdan)
+        const streakAdj = Math.max(-0.15, Math.min(0.15, -(Number(player.streak) || 0) * 0.05));
+        const winChance = Math.max(0.33, Math.min(0.65, 0.48 + streakAdj));
 
         const roll = Math.random();
         if (roll < winChance) {
-          let mult = 1.15 + Math.random() * 1.15;
-          if (Math.random() < 0.14) {
-            mult = 2.4 + Math.random() * 2.2;
-          }
-          const payout = Math.max(cost + 5, Math.round(cost * mult));
-          player.points += payout;
-          player.lastDelta = payout - cost;
+          const gain = Math.random() < 0.14 ? Math.round(cost * (2.2 + Math.random() * 1.4)) : Math.round(cost * (0.85 + Math.random() * 1.15));
+          player.points += gain;
+          player.lastDelta = gain - cost;
           player.streak = (Number(player.streak) || 0) > 0 ? Number(player.streak) + 1 : 1;
-
           if (chestOnlineReady) {
-            activityTickerEl.textContent =
-              payout >= cost * 2.3
-                ? `🔥 ¡${player.name} pegó buen premio (+${player.lastDelta} PTS netos)!`
-                : `👤 ${player.name} apostó ${cost} PTS y ganó (+${player.lastDelta} PTS netos)`;
+            activityTickerEl.textContent = `👤 ${player.name} apostó ${cost} PTS y ganó +${gain} PTS`;
           }
         } else {
-          // A veces pierde solo parcialmente (empate/rebote pequeño) como pasa al jugar
-          const partialRefund = Math.random() < 0.22 ? Math.round(cost * (0.25 + Math.random() * 0.35)) : 0;
-          player.points += partialRefund;
-          const netLoss = cost - partialRefund;
-          player.lastDelta = -netLoss;
+          const refund = Math.random() < 0.2 ? Math.round(cost * 0.35) : 0;
+          player.points += refund;
+          player.lastDelta = refund - cost;
           player.streak = (Number(player.streak) || 0) < 0 ? Number(player.streak) - 1 : -1;
-
           if (chestOnlineReady) {
-            activityTickerEl.textContent = `👤 ${player.name} giró (-${netLoss} PTS netos)`;
+            activityTickerEl.textContent = `👤 ${player.name} giró (${player.lastDelta} PTS al cofre en línea)`;
           }
         }
 
